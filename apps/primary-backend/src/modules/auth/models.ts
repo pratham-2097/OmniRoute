@@ -10,7 +10,7 @@ export namespace AuthModel {
   export type signInSchema = typeof signinSchema.static
 
   export const signinResponseSchema = t.Object({
-    token: t.String()
+    message: t.Literal("Signed in Successfully")
   })
 
   export type signinResponseSchema = typeof signinResponseSchema.static
