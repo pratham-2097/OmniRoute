@@ -1,1 +1,452 @@
+# OMNIROUTE
 
+> A unified LLM API gateway — an OpenRouter clone built from scratch as a learning journey into modern TypeScript, Bun, Elysia, Turborepo, and Prisma.
+
+---
+
+## What Is This?
+
+OMNIROUTE is a platform that lets developers access multiple AI model providers (OpenAI, Anthropic, Google, Mistral, etc.) through **a single API key**. Instead of integrating with each provider separately, you point your app at OMNIROUTE, and it:
+
+- Routes your request to the right provider based on the model you ask for
+- Bills you in credits per token consumed
+- Lets you manage API keys and view your usage history through a dashboard
+- Tracks every conversation and its cost
+
+Think of it like a proxy that sits between your app and all the AI clouds.
+
+```
+Your App
+   │
+   │  one API key, one endpoint
+   ▼
+OMNIROUTE Gateway  ──────► OpenAI
+                   ──────► Anthropic
+                   ──────► Google Gemini
+                   ──────► Mistral / others
+```
+
+---
+
+## The Stack — And Why We Chose It
+
+### Bun — Runtime + Package Manager + Bundler
+
+Traditionally, a Node.js project requires separate tools for everything:
+- `node` to run TypeScript (after compiling)
+- `npm` or `pnpm` to install packages
+- `webpack` or `esbuild` to bundle frontend code
+- `jest` or `vitest` to run tests
+- `dotenv` to load environment variables
+
+**Bun collapses all of this into one binary.**
+
+```
+Node.js world                    Bun world
+─────────────────────────        ──────────────────────
+node (runtime)                   bun (runtime)
+tsc (compiler)                   bun (runs TS natively)
+npm / pnpm (package manager)     bun install
+webpack / vite (bundler)         bun build / bun serve
+jest / vitest (test runner)      bun test
+dotenv (env loading)             built-in, auto-loads .env
+```
+
+**In practice this means:**
+- We run `bun src/index.ts` directly — no compilation step, no `ts-node`
+- We import `./index.html` directly into a TypeScript file and Bun handles the whole React bundling pipeline
+- `process.env.JWT_SECRET` just works — no `require('dotenv/config')` needed in app code
+- Password hashing (`Bun.password.hash`) is a built-in API, no `bcrypt` package needed
+
+Bun is significantly faster at installing packages and running code than Node — benchmarks show 3–10x faster cold starts and installs.
+
+---
+
+### Turborepo — Monorepo Orchestration
+
+The project is a **monorepo**: one git repository containing multiple apps and shared packages.
+
+```
+omniroute/
+├── apps/
+│   ├── primary-backend/     ← the API gateway server
+│   ├── dashboard-frontend/  ← the React dashboard
+│   └── api-backend/         ← (coming soon)
+└── packages/
+    ├── db/                  ← Prisma schema + client, shared
+    ├── ui/                  ← shared React components
+    ├── typescript-config/   ← shared tsconfig bases
+    └── eslint-config/       ← shared ESLint rules
+```
+
+**Why monorepo?** `primary-backend` and `dashboard-frontend` are separate apps, but they both need to talk to the same database with the same schema. Without a monorepo, you'd have to publish `packages/db` as an npm package and keep versions in sync. With Turborepo + Bun workspaces, `primary-backend` can simply declare `"db": "*"` as a dependency and import directly:
+
+```ts
+import { prisma } from "db";  // resolves to packages/db/index.ts
+```
+
+Turborepo also caches build outputs intelligently — if `packages/db` hasn't changed, it won't rebuild it. The `bun run dev` command at the root starts all apps simultaneously with a clean TUI.
+
+---
+
+### Elysia — The HTTP Framework
+
+Elysia is a **Bun-native HTTP framework** — think Express or Fastify, but built specifically for Bun with TypeScript at its core.
+
+The key insight that makes Elysia different: **schemas drive everything**.
+
+In a traditional Express app:
+```ts
+// Express — types and validation are separate concerns
+app.post('/sign-in', (req, res) => {
+  const email = req.body.email;   // type: any. could be anything.
+  const password = req.body.password; // no guarantee this exists
+  // you have to manually validate and type-assert
+});
+```
+
+In Elysia:
+```ts
+// Elysia — one schema, does three things at once
+.post('/sign-in', ({ body }) => {
+  // body.email is typed as string — TypeScript knows this
+  // body.password is typed as string — TypeScript knows this
+  // AND if the request comes in without these, Elysia rejects it automatically
+}, {
+  body: t.Object({
+    email: t.String(),
+    password: t.String()
+  })
+})
+```
+
+The same TypeBox schema simultaneously:
+1. **Validates the incoming request at runtime** — bad data never reaches your handler
+2. **Provides TypeScript types** — `body.email` is `string`, not `any`
+3. **Generates OpenAPI documentation** — free API docs
+
+This is the "end-to-end type safety" idea: one source of truth for both the shape of data and its TypeScript type.
+
+#### Plugin System
+
+Elysia uses a `.use()` plugin pattern for adding functionality:
+
+```ts
+const app = new Elysia()
+  .use(jwt({ secret: process.env.JWT_SECRET }))  // adds jwt.sign / jwt.verify to context
+  .use(authApp)   // mounts the /auth/* routes
+  .listen(3000)
+```
+
+Each plugin injects typed context into every route handler — after `.use(jwt(...))`, every handler automatically has access to `jwt.sign()` and `jwt.verify()` with full TypeScript types. No middleware boilerplate, no manual type assertions.
+
+---
+
+### Prisma — Database ORM
+
+Prisma lets you define your database schema in a human-readable format and generates a fully typed TypeScript client from it.
+
+```prisma
+model User {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+  credits  Int    @default(0)
+}
+```
+
+After running `bunx prisma generate`, you get:
+
+```ts
+// fully typed — no raw SQL, no guessing column names
+const user = await prisma.user.create({
+  data: { email, password }
+});
+// user.id is number, user.email is string — TypeScript knows
+```
+
+Prisma also handles **migrations** — when you change the schema, `bunx prisma migrate dev` generates and applies a SQL migration file, keeping your DB and code in sync.
+
+We use **Neon** as the PostgreSQL host — a serverless Postgres provider that works well for dev with zero setup.
+
+---
+
+## Architecture
+
+### High-Level System
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                     OMNIROUTE                           │
+│                                                         │
+│  ┌──────────────────┐      ┌────────────────────────┐  │
+│  │ dashboard-        │      │  primary-backend        │  │
+│  │ frontend          │      │  (Elysia, port 3000)   │  │
+│  │ (React 19 + Bun)  │─────►│                        │  │
+│  │                   │      │  /auth/*                │  │
+│  │ API key mgmt      │      │  /api-key/*  (soon)    │  │
+│  │ Usage history     │      │  /model/*    (soon)    │  │
+│  │ Credit top-up     │      │  /payment/*  (soon)    │  │
+│  └──────────────────┘      └──────────┬─────────────┘  │
+│                                        │                 │
+│                             ┌──────────▼─────────────┐  │
+│                             │    packages/db           │  │
+│                             │    (Prisma + Neon PG)   │  │
+│                             └────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Database Schema & Relationships
+
+```
+┌──────────────┐         ┌───────────────────┐
+│    User      │         │     ApiKey         │
+│──────────────│ 1       │───────────────────│
+│ id           │────────►│ id                │
+│ email        │  many   │ userId (FK)       │
+│ password     │         │ name              │
+│ credits      │         │ apiKey (unique)   │
+└──────┬───────┘         │ disabled          │
+       │                 │ deleted           │
+       │ 1               └─────────┬─────────┘
+       │                           │
+       ▼ many                      │ 1
+┌──────────────────┐               │
+│ OnrampTransaction│               │ many
+│──────────────────│               ▼
+│ id               │     ┌──────────────────────────┐
+│ userId (FK)      │     │       Conversation        │
+│ amount           │     │──────────────────────────│
+│ status           │     │ id                       │
+└──────────────────┘     │ userId (FK)              │
+                         │ apiKeyId (FK)            │
+┌──────────┐             │ modelProviderMappingId   │
+│ Company  │             │ input                    │
+│──────────│ 1           │ output                   │
+│ id       │────────►    │ inputTokenCount          │
+│ name     │  many       │ outputTokenCount         │
+│ website  │             └────────────┬─────────────┘
+└──────────┘                          │
+     │                                │ FK
+     ▼ many                           ▼
+┌──────────┐       ┌──────────────────────────────┐
+│  Model   │       │     ModelProviderMapping      │
+│──────────│ 1     │──────────────────────────────│
+│ id       │──────►│ id                           │
+│ name     │ many  │ modelId (FK)                 │
+│ slug     │       │ providerId (FK)              │
+└──────────┘       │ inputTokenCost  (micro-USD)  │
+                   │ outputTokenCost (micro-USD)  │
+┌──────────┐       └──────────────────────────────┘
+│ Provider │                    ▲
+│──────────│ 1                  │ FK
+│ id       │────────────────────┘
+│ name     │ many
+│ website  │
+└──────────┘
+```
+
+**The routing table** is `ModelProviderMapping`. When a user sends a request for `gemini-1.5-pro`, the gateway looks up which providers can serve that model and at what cost, picks the best one, and routes the request there. Every call is logged as a `Conversation` which is used to deduct credits.
+
+---
+
+### Auth Flow
+
+```
+POST /auth/sign-up
+{ email, password }
+        │
+        ▼
+  [Elysia validates body shape]
+        │
+        ▼
+  AuthService.signup()
+        │
+        ├── Bun.password.hash(password)  ← argon2id by default, built into Bun
+        │
+        └── prisma.user.create({ email, hashedPassword })
+                │
+                ▼
+        returns { id: "42" }
+
+
+POST /auth/sign-in
+{ email, password }
+        │
+        ▼
+  [Elysia validates body shape]
+        │
+        ▼
+  AuthService.signin()
+        │
+        ├── prisma.user.findFirst({ where: { email } })
+        │
+        ├── Bun.password.verify(submitted, stored)
+        │         │
+        │    false ──► return { correctCredentials: false }
+        │         │
+        │    true  ──► return { correctCredentials: true, userId }
+        │
+        ▼
+  [if correct] jwt.sign({ userId })
+        │
+        ▼
+  Set httpOnly cookie "auth" (7 days)
+        │
+        ▼
+  return { message: "Signed in Successfully" }
+```
+
+---
+
+## Key Design Decisions & Thinking
+
+### 1. Three-File Module Pattern
+
+Every domain (auth, api-key, model, payment) lives in `src/modules/<domain>/` with three files:
+
+```
+src/modules/auth/
+├── index.ts    ← routes only. wires body → service → response
+├── models.ts   ← TypeBox schemas. single source of truth for types + validation
+└── service.ts  ← business logic. DB calls, hashing, token generation
+```
+
+This separation means:
+- **routes never touch the DB directly** — all DB logic is in service.ts
+- **schemas are never inline in routes** — models.ts is importable and testable alone
+- **service has no HTTP knowledge** — it takes plain values, returns plain values
+
+The `service.ts` uses an `abstract class` with `static` methods purely as a namespace pattern — it can never be instantiated, you only call `AuthService.signup(...)`. This keeps the service as a pure collection of functions while giving it a clear namespace.
+
+### 2. Cookies Over Response-Body Tokens
+
+A common pattern in tutorials is to return the JWT in the response body:
+```json
+{ "token": "eyJhbG..." }
+```
+...and then store it in `localStorage` on the frontend.
+
+We chose **httpOnly cookies** instead. Here's why:
+
+| Response Body Token | httpOnly Cookie |
+|---|---|
+| Stored in localStorage | Never accessible to JavaScript |
+| Vulnerable to XSS attacks | XSS cannot steal it |
+| Frontend must manually attach `Authorization: Bearer` header | Browser attaches automatically |
+| Has to be manually cleared on logout | Cleared by server |
+
+```ts
+auth.set({
+  value: token,
+  httpOnly: true,    // JS cannot read this cookie
+  maxAge: 7 * 86400, // 7 days in seconds
+});
+```
+
+### 3. Credits as an Int, not Decimal
+
+Token costs are stored as `Int` (whole numbers representing micro-dollars) rather than `Float`. This avoids floating point precision bugs when doing math on costs:
+
+```
+0.1 + 0.2 = 0.30000000000000004  ← floating point bug
+100 + 200 = 300                  ← exact integer math
+```
+
+If 1 token costs `$0.000001`, store `1` (1 micro-dollar). Deduct integers, display as dollars only when rendering in the UI.
+
+### 4. Soft Deletes on ApiKey
+
+API keys have both `disabled` and `deleted` flags rather than actual row deletion:
+
+```prisma
+disabled Boolean @default(false)
+deleted  Boolean @default(false)
+```
+
+Why? Because `Conversation` records reference `apiKeyId`. If you hard-deleted a key, those conversation rows would have a dangling foreign key — you'd lose your usage history. Soft deletes preserve data integrity while hiding the key from the user's view.
+
+---
+
+## Module Structure (What's Built vs. Coming)
+
+```
+apps/primary-backend/src/
+└── modules/
+    ├── auth/          ✅ DONE
+    │   ├── POST /auth/sign-up
+    │   └── POST /auth/sign-in
+    │
+    ├── api-key/       🔜 NEXT
+    │   ├── POST   /api-key        create a new key
+    │   ├── GET    /api-key        list all keys for user
+    │   ├── DELETE /api-key/:id    soft-delete a key
+    │   └── PATCH  /api-key/:id    disable/enable a key
+    │
+    ├── model/         🔜 PLANNED
+    │   └── GET    /model          list all models, providers, pricing
+    │
+    └── payment/       🔜 PLANNED
+        └── POST   /payment        Stripe webhook → credit top-up
+```
+
+---
+
+## Running the Project Locally
+
+### Prerequisites
+- [Bun](https://bun.sh) v1.3.9+
+- A PostgreSQL database (we use [Neon](https://neon.tech) — free tier works)
+
+### Setup
+
+```bash
+# Clone and install
+git clone https://github.com/pratham-2097/OmniRoute.git
+cd omniroute
+bun install
+
+# Set up environment variables
+# Create apps/primary-backend/.env:
+JWT_SECRET="your-secret-here"
+DATABASE_URL="postgresql://..."
+
+# Create packages/db/.env (for Prisma CLI only):
+DATABASE_URL="postgresql://..."
+
+# Run migrations
+cd packages/db
+bunx prisma migrate dev
+
+# Run everything
+cd ../..
+bun run dev
+```
+
+### Individual Apps
+
+```bash
+# Backend only (port 3000)
+cd apps/primary-backend
+bun run dev
+
+# Frontend only
+cd apps/dashboard-frontend
+bun run dev
+
+# Prisma Studio (DB GUI)
+cd packages/db
+bunx prisma studio
+```
+
+---
+
+## Environment Variables
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `JWT_SECRET` | `apps/primary-backend/.env` | Signs JWTs for auth cookies |
+| `DATABASE_URL` | `apps/primary-backend/.env` | Prisma runtime DB connection |
+| `DATABASE_URL` | `packages/db/.env` | Prisma CLI (migrations, studio) |
+
+> Neither `.env` file is committed to git.
