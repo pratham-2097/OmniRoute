@@ -1,16 +1,16 @@
 import { t } from "elysia";
 
-export namespace PaymentModel {
+export namespace PaymentsModel {
     export const onrampResponseSchema = t.Object({
-        message: t.Literal("Credits added successfully"),
-        credits: t.Number(),
-    });
+        message: t.Literal("Onramp successful"),
+        credits: t.Number()
+    })
 
     export type onrampResponseSchema = typeof onrampResponseSchema.static;
 
     export const onrampFailedResponseSchema = t.Object({
-        message: t.Literal("Failed to add credits"),
-    });
+        message: t.Literal("Onramp failed")
+    })
 
     export type onrampFailedResponseSchema = typeof onrampFailedResponseSchema.static;
 }
