@@ -1,0 +1,33 @@
+import { Type, type Static, type TSchema } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
+
+export function loadEnv<T extends TSchema>(
+  schema: T,
+  source: Record<string, string | undefined> = process.env,
+): Static<T> {
+  const input = Object.fromEntries(
+    Object.entries(source).filter(
+      ([, value]) => value !== undefined && value !== "",
+    ),
+  );
+  const result = Value.Convert(schema, Value.Default(schema, input));
+  const errors = [...Value.Errors(schema, result)];
+  if (errors.length)
+    throw new Error(
+      `Invalid or missing environment variables: ${[...new Set(errors.map((error) => error.path.slice(1)))].join(", ")}`,
+    );
+  return result as Static<T>;
+}
+const port = (value: number) =>
+  Type.Integer({ minimum: 1, maximum: 65535, default: value });
+export const adminEnvSchema = Type.Object({
+  DATABASE_URL: Type.String({ minLength: 1 }),
+  REDIS_URL: Type.String({ minLength: 1 }),
+  JWT_SECRET: Type.String({ minLength: 32 }),
+  CORS_ORIGINS: Type.String({ minLength: 1 }),
+  ADMIN_API_PORT: port(3000),
+});
+export const dashboardEnvSchema = Type.Object({
+  BUN_PUBLIC_ADMIN_API_URL: Type.String({ minLength: 1 }),
+  DASHBOARD_PORT: port(3001),
+});

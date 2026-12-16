@@ -1,7 +1,10 @@
 import { serve } from "bun";
 import index from "./index.html";
+import { loadEnv, dashboardEnvSchema } from "shared";
+const env = loadEnv(dashboardEnvSchema);
 
 const server = serve({
+  port: env.DASHBOARD_PORT,
   routes: {
     // Serve index.html for all unmatched routes.
     "/*": index,

@@ -145,6 +145,7 @@ const result = await Bun.build({
     "process.env.NODE_ENV": JSON.stringify("production"),
   },
   ...cliConfig,
+  env: "BUN_PUBLIC_*",
 });
 
 const end = performance.now();

@@ -55,6 +55,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Depends on:** M0-01.
 
 ### [ ] M0-03 Local infra, env config and no hardcoded URLs
+- Verified: Bun 1.3.9 dev `serve.static.env` and `Bun.build({ env: "BUN_PUBLIC_*" })` both embed the configured public URL (https://bun.sh/docs/bundler#env).
+- Acceptance passed: Compose services healthy; no localhost in app source; missing JWT_SECRET exits nonzero; `bun run ci` passes (20 tasks). Existing migrations and testkit reset verified against omniroute_test.
 - **Goal:** one command brings up Postgres + Redis; every service reads validated env; no `localhost` literals in app code.
 - **Files:** new `deploy/docker-compose.dev.yml`, new `packages/shared/` (package `shared`: `src/env.ts`, `src/brand.ts`, `src/index.ts`, `package.json`, `tsconfig.json`), new `.env.example` at root and per app, `apps/primary-backend/src/index.ts`, `apps/dashboard-frontend/src/App.tsx`, `apps/dashboard-frontend/src/providers/Eden.tsx`, `apps/dashboard-frontend/bunfig.toml`, `apps/dashboard-frontend/build.ts`, new `packages/testkit/` (package `testkit`: `src/db.ts` with `resetDb()` that TRUNCATEs all tables `RESTART IDENTITY CASCADE`).
 - **Notes:**

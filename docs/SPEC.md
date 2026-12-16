@@ -936,6 +936,7 @@ TTL toDateTime(ts) + INTERVAL 180 DAY;
 | Name | Used by | Required | Default | Notes |
 |---|---|---|---|---|
 | `NODE_ENV` | all | no | `development` | `production` turns on secure cookies, JSON logs only |
+| `POSTGRES_PASSWORD` | dev compose | local infra | – | local PostgreSQL password; also use in database URLs |
 | `DATABASE_URL` | admin, gateway, worker, db CLI | yes | – | Postgres (local compose or Neon) |
 | `DATABASE_URL_TEST` | tests | tests only | – | separate database; tests refuse to run against `DATABASE_URL` |
 | `REDIS_URL` | admin, gateway, worker | yes | – | `redis://localhost:6379` locally |

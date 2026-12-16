@@ -1,4 +1,3 @@
-import type { App } from "app";
 import "./index.css";
 import { BrowserRouter, Routes, Route } from "react-router";
 import { Signin } from "./pages/Signin";
@@ -9,13 +8,7 @@ import { ApiKeys } from "./pages/ApiKeys";
 import { Landing } from "./pages/Landing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ElysiaClientContextProvider } from "./providers/Eden";
-import { treaty } from "@elysiajs/eden";
-
-const client = treaty<App>("localhost:3000", {
-  fetch: {
-    credentials: "include",
-  },
-});
+import { client } from "./providers/Eden";
 
 const queryClient = new QueryClient();
 

@@ -14,7 +14,8 @@
     "@elysiajs/cors": "1.4.1",
     "@elysiajs/jwt": "1.4.0",
     "db": "*",
-    "elysia": "1.4.27"
+    "elysia": "1.4.27",
+    "shared": "*"
   },
   "devDependencies": {
     "bun-types": "1.3.10"

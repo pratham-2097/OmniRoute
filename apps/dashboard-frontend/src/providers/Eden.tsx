@@ -2,7 +2,10 @@ import { treaty } from "@elysiajs/eden";
 import type { App } from "app";
 import { createContext, useContext } from "react";
 
-const client = treaty<App>("localhost:3000", {
+const adminUrl = process.env.BUN_PUBLIC_ADMIN_API_URL;
+if (!adminUrl)
+  throw new Error("Missing environment variable: BUN_PUBLIC_ADMIN_API_URL");
+export const client = treaty<App>(adminUrl, {
   fetch: {
     credentials: "include",
   },
