@@ -33,6 +33,7 @@ OMNIROUTE Gateway  ──────► OpenAI
 ### Bun — Runtime + Package Manager + Bundler
 
 Traditionally, a Node.js project requires separate tools for everything:
+
 - `node` to run TypeScript (after compiling)
 - `npm` or `pnpm` to install packages
 - `webpack` or `esbuild` to bundle frontend code
@@ -53,6 +54,7 @@ dotenv (env loading)             built-in, auto-loads .env
 ```
 
 **In practice this means:**
+
 - We run `bun src/index.ts` directly — no compilation step, no `ts-node`
 - We import `./index.html` directly into a TypeScript file and Bun handles the whole React bundling pipeline
 - `process.env.JWT_SECRET` just works — no `require('dotenv/config')` needed in app code
@@ -82,7 +84,7 @@ omniroute/
 **Why monorepo?** `primary-backend` and `dashboard-frontend` are separate apps, but they both need to talk to the same database with the same schema. Without a monorepo, you'd have to publish `packages/db` as an npm package and keep versions in sync. With Turborepo + Bun workspaces, `primary-backend` can simply declare `"db": "*"` as a dependency and import directly:
 
 ```ts
-import { prisma } from "db";  // resolves to packages/db/index.ts
+import { prisma } from "db"; // resolves to packages/db/index.ts
 ```
 
 Turborepo also caches build outputs intelligently — if `packages/db` hasn't changed, it won't rebuild it. The `bun run dev` command at the root starts all apps simultaneously with a clean TUI.
@@ -96,16 +98,18 @@ Elysia is a **Bun-native HTTP framework** — think Express or Fastify, but buil
 The key insight that makes Elysia different: **schemas drive everything**.
 
 In a traditional Express app:
+
 ```ts
 // Express — types and validation are separate concerns
-app.post('/sign-in', (req, res) => {
-  const email = req.body.email;   // type: any. could be anything.
+app.post("/sign-in", (req, res) => {
+  const email = req.body.email; // type: any. could be anything.
   const password = req.body.password; // no guarantee this exists
   // you have to manually validate and type-assert
 });
 ```
 
 In Elysia:
+
 ```ts
 // Elysia — one schema, does three things at once
 .post('/sign-in', ({ body }) => {
@@ -121,6 +125,7 @@ In Elysia:
 ```
 
 The same TypeBox schema simultaneously:
+
 1. **Validates the incoming request at runtime** — bad data never reaches your handler
 2. **Provides TypeScript types** — `body.email` is `string`, not `any`
 3. **Generates OpenAPI documentation** — free API docs
@@ -133,9 +138,9 @@ Elysia uses a `.use()` plugin pattern for adding functionality:
 
 ```ts
 const app = new Elysia()
-  .use(jwt({ secret: process.env.JWT_SECRET }))  // adds jwt.sign / jwt.verify to context
-  .use(authApp)   // mounts the /auth/* routes
-  .listen(3000)
+  .use(jwt({ secret: process.env.JWT_SECRET })) // adds jwt.sign / jwt.verify to context
+  .use(authApp) // mounts the /auth/* routes
+  .listen(3000);
 ```
 
 Each plugin injects typed context into every route handler — after `.use(jwt(...))`, every handler automatically has access to `jwt.sign()` and `jwt.verify()` with full TypeScript types. No middleware boilerplate, no manual type assertions.
@@ -160,7 +165,7 @@ After running `bunx prisma generate`, you get:
 ```ts
 // fully typed — no raw SQL, no guessing column names
 const user = await prisma.user.create({
-  data: { email, password }
+  data: { email, password },
 });
 // user.id is number, user.email is string — TypeScript knows
 ```
@@ -313,6 +318,7 @@ src/modules/auth/
 ```
 
 This separation means:
+
 - **routes never touch the DB directly** — all DB logic is in service.ts
 - **schemas are never inline in routes** — models.ts is importable and testable alone
 - **service has no HTTP knowledge** — it takes plain values, returns plain values
@@ -322,24 +328,26 @@ The `service.ts` uses an `abstract class` with `static` methods purely as a name
 ### 2. Cookies Over Response-Body Tokens
 
 A common pattern in tutorials is to return the JWT in the response body:
+
 ```json
 { "token": "eyJhbG..." }
 ```
+
 ...and then store it in `localStorage` on the frontend.
 
 We chose **httpOnly cookies** instead. Here's why:
 
-| Response Body Token | httpOnly Cookie |
-|---|---|
-| Stored in localStorage | Never accessible to JavaScript |
-| Vulnerable to XSS attacks | XSS cannot steal it |
+| Response Body Token                                          | httpOnly Cookie                |
+| ------------------------------------------------------------ | ------------------------------ |
+| Stored in localStorage                                       | Never accessible to JavaScript |
+| Vulnerable to XSS attacks                                    | XSS cannot steal it            |
 | Frontend must manually attach `Authorization: Bearer` header | Browser attaches automatically |
-| Has to be manually cleared on logout | Cleared by server |
+| Has to be manually cleared on logout                         | Cleared by server              |
 
 ```ts
 auth.set({
   value: token,
-  httpOnly: true,    // JS cannot read this cookie
+  httpOnly: true, // JS cannot read this cookie
   maxAge: 7 * 86400, // 7 days in seconds
 });
 ```
@@ -395,6 +403,7 @@ apps/primary-backend/src/
 ## Running the Project Locally
 
 ### Prerequisites
+
 - [Bun](https://bun.sh) v1.3.9+
 - A PostgreSQL database (we use [Neon](https://neon.tech) — free tier works)
 
@@ -443,10 +452,56 @@ bunx prisma studio
 
 ## Environment Variables
 
-| Variable | Where | Purpose |
-|---|---|---|
-| `JWT_SECRET` | `apps/primary-backend/.env` | Signs JWTs for auth cookies |
-| `DATABASE_URL` | `apps/primary-backend/.env` | Prisma runtime DB connection |
-| `DATABASE_URL` | `packages/db/.env` | Prisma CLI (migrations, studio) |
+| Variable       | Where                       | Purpose                         |
+| -------------- | --------------------------- | ------------------------------- |
+| `JWT_SECRET`   | `apps/primary-backend/.env` | Signs JWTs for auth cookies     |
+| `DATABASE_URL` | `apps/primary-backend/.env` | Prisma runtime DB connection    |
+| `DATABASE_URL` | `packages/db/.env`          | Prisma CLI (migrations, studio) |
 
 > Neither `.env` file is committed to git.
+
+## Local development configuration (M0-03)
+
+Use Bun 1.3.9 and Docker Desktop. Copy `.env.example` to a gitignored
+`.env`, fill the empty values, and export them before running root commands
+(`set -a; source .env; set +a` in your shell).
+
+- Set `POSTGRES_PASSWORD` to a local password. Use it in `DATABASE_URL`
+  (`postgresql://postgres:<password>@localhost:5432/omniroute`) and
+  `DATABASE_URL_TEST` (same server, database `omniroute_test`). URL-encode special
+  characters in credentials.
+- Set `REDIS_URL=redis://localhost:6379`, `JWT_SECRET` to at least 32 characters,
+  `CORS_ORIGINS=http://localhost:3001`, and
+  `BUN_PUBLIC_ADMIN_API_URL=http://localhost:3000`.
+- Ports default to admin 3000 and dashboard 3001 when unset. The gateway remains
+  a placeholder until M1-05.
+
+Run `docker compose -f deploy/docker-compose.dev.yml up -d --wait`; both services
+should be healthy. The first Postgres initialization creates both databases.
+Then run `bun run --cwd packages/db prisma generate` and apply existing migrations
+with `bun run --cwd packages/db prisma migrate deploy`. Run `bun run dev`.
+App-local `.env.example` files list the variables needed when starting apps
+individually. Never put secrets in `BUN_PUBLIC_*`: Bun embeds these values in
+browser JavaScript. The dev server uses `bunfig.toml`; the production build uses
+`Bun.build({ env: "BUN_PUBLIC_*" })`.
+
+`testkit.resetDb()` truncates only the configured test database. It requires
+`DATABASE_URL_TEST`, rejects production, and rejects the application's database
+even when credentials or query parameters differ. Generate Prisma before running
+`bun run ci`; no database connection is required for the current unit tests.
+
+Admin sessions expire after `JWT_TTL_SECONDS` (default 604800). Cookies default to Secure; set `COOKIE_SECURE=false` only for local HTTP development. Signout clears the cookie; protected dashboard pages check `/auth/me`. Test commands require the separate `DATABASE_URL_TEST`; Turborepo passes this configuration explicitly.
+
+For `bun run db:drift`, create a separate disposable PostgreSQL database and set `SHADOW_DATABASE_URL` to it. Prisma replays migrations there; never use the application or test database as the shadow.
+
+API keys use the `sk-omni-` prefix and are shown only when created. Copy the new key then; lists show only a display prefix. Existing keys retain their value through the hash migration, but cannot be retrieved again. Deletion preserves the database row.
+
+Members cannot mint credits. Promote an existing account with
+`bun run --cwd packages/db make-admin <email>` using the intended development
+`DATABASE_URL`. Admins see a grant form on Credits; grants update the balance and
+write a transaction together. Signin is limited by IP and hashed email via Redis
+(`SIGNIN_MAX_ATTEMPTS=10`, `SIGNIN_WINDOW_SECONDS=900` by default). A duplicate
+signup returns 409; exceeding the signin limit returns 429 with `retry-after`.
+Use a separate Redis logical database for tests (for example `/15` in `REDIS_URL`).
+
+The CI workflow runs on pull requests and pushes to main with Bun 1.3.9, PostgreSQL, and Redis. It creates separate test/shadow databases, applies migrations, checks drift, and runs `bun run ci`; it needs no repository secrets.

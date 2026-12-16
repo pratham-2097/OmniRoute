@@ -10,9 +10,18 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+ ADMIN
+ MEMBER
+}
+
 model User {
+ role Role @default(MEMBER)
   id                 Int                 @id @default(autoincrement())
   email              String              @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tokenVersion       Int @default(0)
   password           String
   credits            Int                 @default(1000)
   apiKeys            ApiKey[]
@@ -21,21 +30,26 @@ model User {
 }
 
 model ApiKey {
+  createdAt DateTime @default(now())
   id            Int            @id @default(autoincrement())
   userId        Int
   name          String
-  apiKey        String         @unique
+  keyPrefix String
+  keyHash String @unique
+  deletedAt DateTime?
   disabled      Boolean        @default(false)
   deleted         Boolean        @default(false)
   lastUsed      DateTime?   
   creditsConsumed Int          @default(0)
   user          User           @relation(fields: [userId], references: [id])
   conversations Conversation[]
+  @@index([userId])
 }
 
 
 
 model OnrampTransaction {
+  createdAt DateTime @default(now())
   id     Int    @id @default(autoincrement())
   userId Int
   amount Int

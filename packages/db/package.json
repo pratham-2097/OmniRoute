@@ -3,9 +3,14 @@
   "module": "index.ts",
   "type": "module",
   "scripts": {
-    "seed": "npx prisma db seed",
+    "seed": "bun run prisma db seed",
     "seed:db": "bun run prisma/seed.ts",
-    "seed:models": "bun run prisma/seed-models.ts"
+    "seed:models": "bun run prisma/seed-models.ts",
+    "test": "bun test --pass-with-no-tests",
+    "check-types": "tsc --noEmit",
+    "lint": "prettier --check .",
+    "db:drift": "sh scripts/check-drift.sh",
+    "make-admin": "bun run scripts/make-admin.ts"
   },
   "prisma": {
     "seed": "bun run prisma/seed.ts"
@@ -15,7 +20,7 @@
   },
   "private": true,
   "devDependencies": {
-    "@types/bun": "latest",
+    "@types/bun": "1.3.9",
     "@types/pg": "^8.16.0",
     "prisma": "^7.4.0"
   },

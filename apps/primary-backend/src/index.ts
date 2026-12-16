@@ -1,8 +1,12 @@
-import { app } from "./app";
-import { cors } from '@elysiajs/cors'
+import { env } from "./config";
+import { cors } from "@elysiajs/cors";
 
-
-app.use(cors({
-    origin: 'http://localhost:3001',
-    credentials: true,
-})).listen(3000);
+const { app } = await import("./app");
+app
+  .use(
+    cors({
+      origin: env.CORS_ORIGINS.split(",").map((origin) => origin.trim()),
+      credentials: true,
+    }),
+  )
+  .listen(env.ADMIN_API_PORT);

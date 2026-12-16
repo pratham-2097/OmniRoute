@@ -12,7 +12,7 @@ const modelProviderMappingRows = [
 
 export async function seedModelProviderMappings() {
   const createResult = await prisma.modelProviderMapping.createMany({
-    data: modelProviderMappingRows,
+    data: [...modelProviderMappingRows],
     skipDuplicates: true,
   });
 
@@ -26,8 +26,8 @@ export async function seedModelProviderMappings() {
           modelId: mapping.modelId,
           providerId: mapping.providerId,
         },
-      })
-    )
+      }),
+    ),
   );
 
   return createResult;
