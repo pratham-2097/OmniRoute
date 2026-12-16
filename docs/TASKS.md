@@ -183,7 +183,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run db:drift` exits 0; test: grant then `GET /credits/ledger` shows the row and `sum(ledger) == credits`; `bun run check-types` passes.
 - **Depends on:** M1-01.
 
-### [ ] M1-03 `packages/shared`: AES-256-GCM, pricing math, error shapes
+### [x] M1-03 `packages/shared`: AES-256-GCM, pricing math, error shapes
 - **Goal:** one tested home for crypto and money math used by gateway, admin and worker.
 - **Files:** `packages/shared/src/{crypto,pricing,errors,log}.ts` + `*.test.ts`.
 - **Notes:**

@@ -14,6 +14,8 @@ M1-01: five provider records and complete integer-price mappings are seeded and 
 
 M1-02: balances/consumed totals use BigInt micros, JSON money is string encoded, and grants/signup balances reconcile with ledger entries in tests. Request metering remains pending M1-09.
 
+M1-03: AES-GCM tamper/rotation/IV tests and BigInt pricing-rounding/cache-price tests pass; billing on gateway requests is still pending.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |
