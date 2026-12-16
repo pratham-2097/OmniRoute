@@ -953,7 +953,7 @@ TTL toDateTime(ts) + INTERVAL 180 DAY;
 | `OMNIROUTE_MASTER_KEY_VERSION` | same | no | `1` | |
 | `OMNIROUTE_MASTER_KEY_PREVIOUS` | same | no | – | for rotation |
 | `INTERNAL_API_TOKEN` | admin, gateway | yes (M6) | – | admin → gateway `/internal/*` |
-| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY` | `bun run providers:import-env` only | no | – | imported once into encrypted `ProviderCredential` rows; never read on the request path |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `GITHUB_MODELS_TOKEN` (presets from M2-08) | `bun run providers:import-env` only | no | – | imported once into encrypted `ProviderCredential` rows; never read on the request path |
 | `UPSTREAM_FIRST_BYTE_TIMEOUT_MS` / `UPSTREAM_IDLE_TIMEOUT_MS` / `UPSTREAM_TOTAL_TIMEOUT_MS` | gateway | no | `120000` / `60000` / `900000` | starting values; tune |
 | `RETRY_MAX_ATTEMPTS` | gateway | no | `2` | per target |
 | `CB_FAILURE_THRESHOLD` / `CB_OPEN_SECONDS` | gateway | no | `5` / `30` | |

@@ -13,12 +13,12 @@ Milestones:
 |---|---|---|---|
 | M0 | Harden the base: bugs, tooling, CI | week 0–1 | 9 |
 | M1 | LinkedIn parity: proxy, 4 providers, routing, metering, logging, docs | weeks 1–2 | 13 |
-| M2 | Production hardening: Redis, resilience, worker, Docker | week 3 | 7 |
+| M2 | Production hardening: Redis, resilience, worker, Docker, free tiers, logs | week 3 | 13 |
 | M3 | Full API + conformance (Claude Code, Codex, pi) | weeks 3–4 | 11 + 1 stretch |
-| M4 | Run Ledger + Model Ladder (MCP, Go CLI/TUI, control agent) | weeks 4–5 | 11 |
-| M5 | Agent Guard | week 6 | 8 |
-| M6 | Replay & Compare | week 7 | 5 |
-| M7 | Proof: ClickHouse, OTel, k6, Python SDK, signed images, README, demo | week 8 | 8 |
+| M4 | Run Ledger + Model Ladder (MCP, Go CLI/TUI, control agent, DX, pi) | weeks 4–5 | 16 + 1 optional |
+| M5 | Agent Guard | week 6 | 12 + 1 optional |
+| M6 | Replay & Compare | week 7 | 9 + 1 optional |
+| M7 | Proof: ClickHouse, OTel, k6, Python SDK, signed images, README, demo | week 8 | 8 + 1 optional |
 | M8 | (optional) Cache Keeper + Loop Breaker | after week 8 | 5 |
 
 Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate after M3: Pratham runs his own Claude Code and Codex sessions through the gateway daily.
@@ -309,6 +309,68 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun test tests/billing` passes 5 times in a row (`for i in 1 2 3 4 5; do bun test tests/billing || exit 1; done`).
 - **Depends on:** M2-04.
 
+### [ ] M2-08 Provider presets and free-tier catalog
+- **Goal:** adding a provider is one preset entry plus an API key, no new code, and free-tier models are first-class.
+- **Files:** new `packages/db/prisma/provider-presets.json`, `packages/db/prisma/seed-presets.ts`, `scripts/providers-import-env.ts` (extend), `apps/dashboard-frontend/src/pages/Providers.tsx` (list, add key, "free" badge), tests. Prisma: `Provider.freeTier Json?` and `ModelProviderMapping.isFree Boolean @default(false)` (migration + `db:drift` clean).
+- **Notes:**
+  - Every preset is an `OPENAI_COMPATIBLE` provider (or the existing kind) with: `slug`, `baseUrl`, `envKey`, `freeTier: { kind: "quota" | "trial" | "local" | "none", limitsNote, sourceUrl, checkedAt }`, and a short model list (`upstreamModelId`, context, `isFree`).
+  - Seed these presets **disabled and without credentials**; a provider turns on only when the user adds a key (dashboard or `providers:import-env`). Env keys: `GROQ_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `GITHUB_MODELS_TOKEN` (add to SPEC §env table).
+  - Starting presets (Codex must confirm each base URL and model ID against the provider's official docs before committing; anything not confirmed gets `[unverified]` in `limitsNote` and stays disabled):
+    - Groq: `https://api.groq.com/openai/v1` [verify]. Free models, e.g. `openai/gpt-oss-120b`.
+    - Google Gemini: `https://generativelanguage.googleapis.com/v1beta/openai/` (already in M1-06). Free tier models, e.g. a Flash and a Flash-Lite model; exact limits are only visible in AI Studio, so do not hardcode numbers.
+    - OpenRouter: `https://openrouter.ai/api/v1`. Models whose ID ends in `:free`.
+    - Mistral: `https://api.mistral.ai/v1`. Free availability changes (sources disagree); mark `[unverified]`.
+    - Cerebras: `https://api.cerebras.ai/v1` [verify]. Sources disagree on whether there is a permanent free tier; mark `[unverified]`.
+    - GitHub Models [verify base URL].
+  - **Do not invent limits.** `limitsNote` is free text with a `checkedAt` date and a source URL; the gateway never enforces a number taken from it (M2-09 learns limits from real 429s). Free-tier prices are 0 only for mappings marked `isFree`; paid mappings use `pricing.json` (M1-01 rule: no invented prices).
+  - Rules: users bring their own key; no pooling or sharing free keys across users, no key resale. Say so in the Providers page and `docs/providers.md`.
+  - `GET /v1/models` marks free models (`omniroute: { free: true }`).
+- **Acceptance:** update the M1-01 seed test to assert "at least the 5 core providers" (presets add more, disabled). `bun run db:seed` creates the presets disabled; tests: adding a key via the admin endpoint enables the provider and its models appear in `/v1/models` with `free: true`; a provider with no key never appears; `bun run db:drift` exits 0; a unit test fails if any preset lacks `sourceUrl` or `checkedAt`.
+- **Depends on:** M1-06, M2-05.
+
+### [ ] M2-09 Free-tier quota handling and free-first routing
+- **Goal:** free models are used first when asked, and hitting a free quota falls through cleanly instead of failing.
+- **Files:** `apps/api-backend/src/router/{select,free-quota}.ts`, `apps/api-backend/src/lua/free-quota.lua` (if needed), tests, `docs/providers.md`.
+- **Notes:**
+  - Classify a free-tier 429 or quota error as fallback-class (reuse M2-02 breaker) and store `free:{credentialId}:until` in Redis from `retry-after` (or until the next UTC midnight when no header is present). While set, skip that mapping instead of retrying it.
+  - New routing option `prefer: "free"` per key or per request header `x-omniroute-prefer: free`: order candidates by `isFree` first, then priority. Default stays unchanged (priority, then price).
+  - Per-request cost for a free mapping is 0 micros; the ledger still records the request and token counts so usage and cost-saved numbers are real.
+  - If Redis is down, ignore the skip list (never fail routing because of it).
+- **Acceptance:** tests with mock upstreams: free mapping returns 429 with `retry-after: 3600` → next request skips it with no extra upstream call and is served by the paid mapping; after the TTL the free mapping is tried again; `prefer: free` serves from the free mapping when healthy; cost charged is 0 and the Conversation row has `costMicros = 0`.
+- **Depends on:** M2-02, M2-08.
+
+### [ ] M2-10 Local models (Ollama and other local OpenAI-compatible servers)
+- **Goal:** run completely free with a local model, with no keys.
+- **Files:** `apps/api-backend/src/providers/openai-compatible.ts` (small change), `provider-presets.json` entry, `docs/providers.md`, tests.
+- **Notes:**
+  - Preset `ollama`: base URL `http://localhost:11434/v1` [verify], no auth header. Models are listed from the user's installed models via the admin "Refresh models" action (calls the local server's model list), not hardcoded.
+  - SSRF rule: private and loopback base URLs are rejected for every provider **except** presets with `kind: "local"` and only when an admin sets them. Test that a user-created provider pointing at `169.254.169.254` or `http://localhost` is rejected.
+  - Local models are `isFree = true` and `supportsTools` must come from the model list, not assumed.
+  - Inside Docker, the base URL needs `host.docker.internal`; document it.
+- **Acceptance:** tests with a mock "local" server: provider created via preset serves a chat; metadata endpoint address rejected; manual: with Ollama running, one chat completes through the gateway (note in PR).
+- **Depends on:** M2-08.
+
+### [ ] M2-11 Data export, backup and delete
+- **Goal:** the user owns their data.
+- **Files:** `apps/primary-backend/src/modules/data/{index,service}.ts`, `scripts/backup.ts`, Settings page section, tests, `docs/data.md`.
+- **Notes:** `GET /me/export` (JSON or NDJSON stream of conversations and ledger, recordings only if recording was on, no provider secrets); `omniroute backup` command wrapper later in M4; "Delete my data" requires re-entering the password and writes an audit-style log line; deletion is a hard delete of the user's rows by an explicit action (this is the one hard-delete path, documented).
+- **Acceptance:** tests: export contains only the caller's rows; another user's export never includes them; delete removes conversations and recordings and keeps nothing readable; wrong password → 403.
+- **Depends on:** M1-10.
+
+### [ ] M2-12 Logs explorer (Requests, Attempts, Sessions)
+- **Goal:** debugging a request takes one click.
+- **Files:** `apps/dashboard-frontend/src/pages/Logs.tsx` (+ components), `apps/primary-backend/src/modules/logs/*`, tests.
+- **Notes:** three tabs: Requests, Attempts (one row per upstream call, with fallback reason) and Sessions (grouped by run id from M4 or by key until then). Histogram of requests over time above the table, filters (model, provider, status, free/paid), and a side sheet per row showing the provider waterfall, tokens, cost, latency, ttft and the `x-omniroute-*` headers. Keep the layout inspired by the OpenRouter logs page, not copied.
+- **Acceptance:** `bun run check-types` passes; tests for the filter query builder; PR has screenshots.
+- **Depends on:** M1-12, M2-04.
+
+### [ ] M2-13 Error catalog
+- **Goal:** every gateway-generated error is documented and actionable.
+- **Files:** `packages/shared/src/errors.ts` (code → status, message, fix), `docs/errors.md` (generated), tests.
+- **Notes:** each code (`budget_exceeded`, `run_killed`, `model_not_found`, `provider_unavailable`, `budget_unavailable`, `guard_blocked`, ...) has a one-line fix; error bodies include `omniroute.docs` link text (not a live URL until docs are hosted). Provider errors still pass through unchanged.
+- **Acceptance:** test fails if a code is thrown anywhere but is missing from the catalog; `docs/errors.md` is up to date (`bun run docs:errors` produces no diff).
+- **Depends on:** M2-03.
+
 ---
 
 ## M3: Full API and conformance (Claude Code, Codex, pi)
@@ -478,6 +540,48 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bash scripts/demo-run-ledger.sh` exits 0 and its output contains `429` and `retry-after: 300`.
 - **Depends on:** M4-04, M4-08.
 
+### [ ] M4-12 `omniroute init` and `omniroute doctor`
+- **Goal:** first-run setup with no manual config, and a command that explains what is broken.
+- **Files:** `apps/cli/cmd/{init,doctor}.go`, `apps/cli/internal/checks/*.go`, tests.
+- **Notes:** `init` asks for the gateway URL and API key (or reads env), writes `~/.config/omniroute/config.json`, and prints the exact client setup (Claude Code env vars, Codex `config.toml` block). `doctor` checks: gateway reachable, key valid, Redis and DB readiness via `/readyz`, at least one provider key present, which clients are detected, and whether hint headers are set for Claude Code. Output is pass/fail lines with a fix for each failure.
+- **Acceptance:** Go tests with a fake server for each failing check; `omniroute doctor` exits non-zero when a check fails.
+- **Depends on:** M4-06.
+
+### [ ] M4-13 `.omniroute.yaml` profiles, defaults and soft/hard kill with Resume
+- **Goal:** sensible defaults per project, and a stop that does not lose work.
+- **Files:** `packages/shared/src/project-config.ts` (schema), `apps/api-backend/src/ledger/{kill,resume}.ts`, `apps/cli/cmd/resume.go`, dashboard Stop/Resume buttons, tests, `docs/config.md`.
+- **Notes:** `.omniroute.yaml` per repo: `budget`, `ladder`, `guard` pack, `prefer: free`. The CLI sends it as a run profile at launch. A **soft kill** blocks new requests only (the in-flight request finishes and is billed); a **hard kill** also cancels the in-flight upstream request. Context is never deleted: both leave the Run and its conversations intact, and **Resume** raises or removes the cap and clears the kill flag. A defaults table lives in the docs, with every default overridable.
+- **Acceptance:** tests: soft kill lets the in-flight request finish and blocks the next; hard kill aborts the upstream call; Resume lets the very next request through; invalid YAML → error with the line number.
+- **Depends on:** M4-02, M4-06.
+
+### [ ] M4-14 Notifications
+- **Goal:** know when a run is burning money without watching a screen.
+- **Files:** `apps/worker/src/jobs/notify.ts`, `packages/shared/src/notify.ts`, Settings UI, tests.
+- **Notes:** triggers: budget 50% and 80%, kill, guard block. Channels: webhook (Slack-compatible JSON) and a desktop notification from the CLI TUI. Webhook URLs are validated (https only, no private addresses, same SSRF rule as M2-10). Rate-limited per run.
+- **Acceptance:** tests with a mock webhook: one message at 50%, one at 80%, one on kill; private-address webhook rejected.
+- **Depends on:** M4-02, M2-04.
+
+### [ ] M4-15 `pi-omniroute` extension and `omniroute init pi`
+- **Goal:** pi runs through OmniRoute with run ids, budgets and the same guard policy as Claude Code.
+- **Files:** new `integrations/pi/` (extension package), `apps/cli/cmd/init_pi.go`, new endpoints `POST /guard/tool-call` and `POST /ladder/decide` in the gateway, tests, `docs/clients/pi.md`.
+- **Notes:** `omniroute init pi` writes a provider into `~/.pi/agent/models.json` (`api: "openai-completions"`, `baseUrl` = gateway `/v1`, `apiKey` read from `$OMNIROUTE_API_KEY`, models and costs from `/v1/models`); it shows the diff and asks before writing. Extension hooks [verify every name against the installed pi version's docs; packages are now `@earendil-works/pi-*`]: `before_provider_headers` sets `x-omniroute-run-id` and `x-omniroute-client: pi`; `after_provider_response` shows budget status; `tool_call` posts to `/guard/tool-call` and returns a block with the reason; optional virtual model `omniroute/auto` asks the Ladder.
+- **Acceptance:** extension unit tests against a fake pi context; gateway endpoint tests; manual: pi hits a $0.10 cap and shows the kill message, and a blocked `rm -rf` shows the policy reason (note in PR).
+- **Depends on:** M4-05, M5-05.
+
+### [ ] M4-16 Free-first ladder preset
+- **Goal:** one rule set that uses free models until they run out.
+- **Files:** `packages/shared/src/ladder-presets/free-first.yaml`, docs, tests.
+- **Notes:** ladder steps in order: local or free models → cheap paid → strong paid; downgrade on budget, upgrade on repeated tool errors (existing M4-05 rules). Applies to OpenAI-format clients; for Claude Code it is advisory (SPEC §11).
+- **Acceptance:** test: with the free mapping rate-limited the ladder serves the next step and `x-omniroute-ladder` shows the move.
+- **Depends on:** M4-05, M2-09.
+
+### [ ] M4-17 (optional) Verification gate for agent runs
+- **Goal:** an agent cannot say "done" while tests fail.
+- **Files:** `integrations/pi/gate.ts`, `POST /runs/:id/events`, dashboard run badge.
+- **Notes:** pi: `agent_before_settle` runs the project's test/lint command and, on failure, returns the errors and continues, capped at N retries [verify hook semantics]. Claude Code: a `Stop` hook is the equivalent [unverified: confirm its block semantics before building]. Results post to the run ledger and show as "gate: fail → pass".
+- **Acceptance:** test with a fake agent: failing gate sends errors back twice then stops at the cap; events appear on the run.
+- **Depends on:** M4-15.
+
 ---
 
 ## M5: Agent Guard
@@ -538,6 +642,41 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run check-types` passes; screenshots in the PR.
 - **Depends on:** M5-07.
 
+### [ ] M5-09 MCP tool pinning
+- **Goal:** detect poisoned or changed MCP tool descriptions (rug pulls).
+- **Files:** `apps/api-backend/src/guard/tool-pinning.ts`, `GuardEvent` kind `TOOL_PIN_CHANGED`, dashboard diff view, tests.
+- **Notes:** hash every tool definition in the request `tools` array per key and session; alert or block on a changed hash; lint descriptions for `<IMPORTANT>` style tags, sensitive paths such as `~/.ssh`, zero-width or Unicode-tag characters, and other servers' tool names. Inspect only, never edit the request. [unverified: confirm from a captured Claude Code request how MCP tools appear in `tools`.]
+- **Acceptance:** tests: changing one description mid-session triggers the event with a diff; unchanged tools never alert; hidden-character fixture is flagged.
+- **Depends on:** M5-02.
+
+### [ ] M5-10 Taint and trifecta guard
+- **Goal:** after an agent reads untrusted content, risky outgoing actions get stopped.
+- **Files:** `apps/api-backend/src/guard/taint.ts`, Redis keys `taint:{runId}`, policy keys in the YAML policy, tests.
+- **Notes:** a PostToolUse hook (Claude Code) and the pi `tool_result` hook mark the run tainted when a tool result from WebFetch, MCP or an issue/PR reader matches injection heuristics; while tainted, the PreToolUse decision for egress tools (`git push`, `curl`, new-domain fetches) is `ask` or `deny`, with a reason that names the source. Heuristics only, so label results as "suspected".
+- **Acceptance:** fixture: poisoned issue text → run tainted → `git push` returns deny with the reason; clean runs unaffected; taint clears only by explicit approval.
+- **Depends on:** M5-05, M5-06.
+
+### [ ] M5-11 Exfil egress guard
+- **Goal:** stop data leaving through links and images.
+- **Files:** `apps/api-backend/src/guard/egress.ts`, stream scanner addition, tests.
+- **Notes:** sliding-window stream scan for markdown images/links to domains outside the allowlist or URLs carrying secret-like or high-entropy query data; on a hit end the stream with one error event. The same check runs in PreToolUse on fetch/curl URLs.
+- **Acceptance:** tests with chunk-split fixtures: the stream ends before the image tag completes; an allowlisted domain passes; a URL with a fake key in the query is denied in PreToolUse.
+- **Depends on:** M5-03, M5-05.
+
+### [ ] M5-12 `omniroute guard test`
+- **Goal:** measured guard quality, not claims.
+- **Files:** `apps/cli/cmd/guard_test.go`, corpus under `conformance/guard-corpus/`, results printer, `docs/guard.md`.
+- **Notes:** corpus of fake secrets split across chunks, poisoned tool descriptions, exfil markdown and clean controls; runs it through the user's policy and prints recall and false-positive rate per detector. All corpus secrets are fake.
+- **Acceptance:** command prints both rates; CI fails if recall drops below the recorded baseline file; no real secret patterns in the corpus (a test checks this).
+- **Depends on:** M5-09, M5-10, M5-11.
+
+### [ ] M5-13 (optional) Slopsquat gate and secret-path policy
+- **Goal:** block hallucinated packages and reads of secret files.
+- **Files:** `apps/api-backend/src/guard/{slopsquat,secret-paths}.ts`, tests.
+- **Notes:** PreToolUse on Bash matching install commands queries the package registry (exists, age, downloads) and returns deny or ask; secret-path policy denies reads of `.env`, `~/.ssh`, `~/.aws`, MCP config files. Registry calls are cached and fail open with an alert, since this is advice not a security boundary.
+- **Acceptance:** tests with a mocked registry: nonexistent package → deny with reason; `cat .env` → deny.
+- **Depends on:** M5-05.
+
 ---
 
 ## M6: Replay & Compare
@@ -576,6 +715,40 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Notes:** batch over the last N recorded steps × target models; aggregate cost, latency p50/p95, check pass rates, judge mean; budget guard: refuse a batch whose estimated cost exceeds a per-request cap given in the body.
 - **Acceptance:** tests: batch of 3 steps × 2 models creates 6 jobs and a report with 2 rows; estimated cost over cap → 400.
 - **Depends on:** M6-03.
+
+### [ ] M6-06 Trace to regression case
+- **Goal:** a failed run becomes a repeatable test.
+- **Files:** `apps/api-backend/src/replay/regression.ts`, sandbox runner under `apps/worker/src/jobs/sandbox.ts`, dashboard "Save as regression test", tests.
+- **Notes:** stores recorded steps, repo SHA, final diff and a check command; scoring is schema-valid tool calls first, then the test command inside a Docker sandbox (no network by default); an LLM judge is only a tiebreaker. Export only after Agent Guard redaction.
+- **Acceptance:** test with a tiny fixture repo: a recorded bad diff fails the check, a recorded good diff passes; sandbox has no network; unredacted recordings cannot be exported.
+- **Depends on:** M6-03, M5-04.
+
+### [ ] M6-07 Multi-step replay with stubbed tools and first-difference marker
+- **Goal:** replay a whole run on another model without running real tools.
+- **Files:** `apps/api-backend/src/replay/multistep.ts`, `packages/shared/src/canonical-json.ts`, timeline UI, tests.
+- **Notes:** store each `tool_use` with its `tool_result` keyed by tool name plus canonical-JSON args hash; while the replay model's call matches, return the recorded result; the first unmatched call is the **first difference** and replay stops by default. Label it "first difference", never "root cause".
+- **Acceptance:** tests: identical model matches every step; a model that changes step 3's args stops there and reports step 3; the timeline shows matched steps and the difference.
+- **Depends on:** M6-02, M6-04.
+
+### [ ] M6-08 Recommended route to a Ladder rule
+- **Goal:** replay results produce a routing rule you can apply.
+- **Files:** `apps/api-backend/src/replay/recommend.ts`, dashboard "Apply" button, tests.
+- **Notes:** batch results grouped by request class (main, subagent, compaction, auxiliary); cost vs pass-rate per class; pick the cheapest model within a quality tolerance; show intervals and the minimum sample size; Claude Code stays Claude-only. Output is a Ladder YAML rule validated by the M4-05 parser.
+- **Acceptance:** test with fixture results: expected rule generated; too few samples → "not enough data", no rule.
+- **Depends on:** M6-05, M4-05.
+
+### [ ] M6-09 CI GitHub Action
+- **Goal:** prompt or config changes get checked against past runs.
+- **Files:** `.github/actions/omniroute-replay/`, example workflow, tests.
+- **Notes:** on changes to prompts, CLAUDE.md or Ladder YAML, call `POST /replays/batch`, comment the diff vs main, fail on regression; sample size capped by a Run Ledger budget.
+- **Acceptance:** action tested against a mock API: regression → non-zero exit and PR comment body contains the regressed case ids.
+- **Depends on:** M6-08.
+
+### [ ] M6-10 (optional) pass^k reliability column
+- **Goal:** show consistency, not just one lucky pass.
+- **Notes:** replay each case k times (default 4) and show pass^k next to pass@1; cost multiplier shown before running.
+- **Acceptance:** test with a fake model that passes 3 of 4: pass@1 and pass^4 computed correctly.
+- **Depends on:** M6-06.
 
 ---
 
@@ -636,6 +809,13 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Notes:** README: one-line pitch, quickstart (compose), client setup links, feature list with links to tests, measured benchmark numbers (from M7-03 only), conformance badge, known limits (single-step replay, Claude ladder advisory, hooks only for Claude Code). Demo script per PRD: Claude Code through OmniRoute → subagent loop stopped at $0.50 → pasted fake `.env` key caught → one step replayed on a cheaper model with a diff.
 - **Acceptance:** every number in the README links to a file in `bench/results/` or a test; `grep -n "TODO" README.md` prints nothing.
 - **Depends on:** M7-03, M7-05, M7-06.
+
+### [ ] M7-09 (optional) `omni-bench` eval harness
+- **Goal:** a pass-rate × cost table per model, from real runs through the gateway.
+- **Files:** new `bench/omni-bench/` (fixture repos with `init.sh`, `verify.sh`, feature JSON), runner script, `docs/omni-bench.md`.
+- **Notes:** drives a harness (pi SDK or plain HTTP) against OmniRoute; reports pass rate, gateway-billed cost and latency per model, and compares gateway cost with the client's own estimate. Keep to ~300 LOC. Report real numbers only.
+- **Acceptance:** one command prints the table for a mock upstream in CI.
+- **Depends on:** M7-05, M4-15.
 
 ---
 
