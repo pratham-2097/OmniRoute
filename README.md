@@ -537,3 +537,10 @@ set the new `OMNIROUTE_MASTER_KEY`, increment `OMNIROUTE_MASTER_KEY_VERSION`, se
 `OMNIROUTE_MASTER_KEY_PREVIOUS` to the old key, then run `bun run keys:rotate`.
 The previous key is interpreted as version current minus one. Keep the old key
 until rotation succeeds; the script updates credentials in one transaction.
+
+The gateway skeleton runs with `bun run --cwd apps/api-backend dev` on
+`GATEWAY_PORT` (default 4000). `/healthz` is public; `/readyz` checks PostgreSQL.
+`/v1/models` requires an enabled, undeleted OmniRoute key via Bearer authorization
+or `x-api-key`, and lists models with an enabled provider mapping. Model `created`
+is zero because the catalog does not store release timestamps. The server idle
+timeout is 255 seconds. Chat proxying and request metering are not implemented yet.

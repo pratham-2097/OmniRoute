@@ -158,7 +158,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 
 ## M1: LinkedIn parity (every claim true and tested)
 
-### [x] M1-01 Catalog schema: unique slugs, aliases, provider kinds, routing and price columns
+### [x] M1-01 Catalog schema: unique slugs, aliases, provider kinds, routing and price columns — 5cb9165
 - Verify sources: Google compatibility https://ai.google.dev/gemini-api/docs/openai and model catalog https://ai.google.dev/gemini-api/docs/models; Anthropic IDs/deprecations https://platform.claude.com/docs/en/about-claude/model-deprecations; OpenAI https://developers.openai.com/api/docs/deprecations and https://developers.openai.com/api/docs/models/gpt-5-nano; Mistral https://docs.mistral.ai/models/mistral-small-4-0-26-03. Retired models and Gemini automatic-reroute mapping are disabled, not replaced.
 - Required scope extension: admin model/provider schemas and service serialize the renamed BigInt price fields as strings.
 - **Goal:** `ModelProviderMapping` can drive real routing and integer pricing.
@@ -171,7 +171,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run db:migrate && bun run db:seed` on an empty DB succeeds; test asserts 5 providers, Mistral present, every mapping has `upstreamModelId` and non-null prices; `bun run db:drift` exits 0.
 - **Depends on:** M0-09.
 
-### [x] M1-02 Billing and logging schema: micro-dollar credits, ledger, Conversation reshape
+### [x] M1-02 Billing and logging schema: micro-dollar credits, ledger, Conversation reshape — 6fb30f2
 - Uses the documented default: reset undefined-unit legacy balances/consumed totals to zero; record zero migration grants. New signup grants use SIGNUP_GRANT_MICROS. Conversation reshape assumes the previously unused table, as specified.
 - **Goal:** integer micro-dollar money everywhere and a request log that can hold cost and tokens.
 - **Files:** `packages/db/prisma/schema.prisma` + migration, `apps/primary-backend/src/modules/{auth,credits,apiKeys}/*`, `apps/dashboard-frontend/src/pages/{Credits,Dashboard,ApiKeys}.tsx`, `packages/shared/src/money.ts` (+ test).
@@ -183,7 +183,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run db:drift` exits 0; test: grant then `GET /credits/ledger` shows the row and `sum(ledger) == credits`; `bun run check-types` passes.
 - **Depends on:** M1-01.
 
-### [x] M1-03 `packages/shared`: AES-256-GCM, pricing math, error shapes
+### [x] M1-03 `packages/shared`: AES-256-GCM, pricing math, error shapes — 1a2c230
 - **Goal:** one tested home for crypto and money math used by gateway, admin and worker.
 - **Files:** `packages/shared/src/{crypto,pricing,errors,log}.ts` + `*.test.ts`.
 - **Notes:**
@@ -194,7 +194,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: round trip; tampered tag throws; wrong key version throws; IV unique across 1,000 calls; `costMicros` cases (zero, 1 token at $0.05/MTok → 1, cache read/write, null cache price falls back to input price); `bun test packages/shared` passes.
 - **Depends on:** M0-03.
 
-### [x] M1-04 Encrypted provider credentials + admin endpoints + env import
+### [x] M1-04 Encrypted provider credentials + admin endpoints + env import — 90b7475
 - Required scope extensions: shared crypto output byte arrays explicitly use ArrayBuffer for Prisma 7 compatibility; admin startup validates the master key; DB script workspace declares shared.
 - **Goal:** provider keys are stored encrypted (BYOK) and managed through the admin API.
 - **Files:** new `apps/primary-backend/src/modules/providerCredentials/{index,models,service}.ts`, `apps/primary-backend/src/app.ts`, new `packages/db/scripts/import-provider-keys.ts`, root `package.json` (`providers:import-env`), new `packages/db/scripts/rotate-master-key.ts` (`keys:rotate`).
@@ -202,7 +202,9 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: created credential's DB `ciphertext` does not contain the plaintext bytes; `GET` response does not contain it; member → 403; rotation test decrypts old rows with `_PREVIOUS` and re-encrypts with the new version.
 - **Depends on:** M1-02, M1-03.
 
-### [ ] M1-05 Gateway app skeleton: key auth, health, `/v1/models`
+### [x] M1-05 Gateway app skeleton: key auth, health, `/v1/models`
+- Verified installed Elysia 1.4.27 Bun adapter spreads listen options into Bun.serve; Bun 1.3.9 accepts idleTimeout 255 in the actual dev-server smoke check.
+- Required scope extension: shared/money is a dedicated browser-safe export so the dashboard does not bundle the Bun-only Redis client. Dashboard production build passes.
 - **Goal:** `apps/api-backend` becomes the data-plane service, separate from the dashboard API.
 - **Files:** `apps/api-backend/package.json` (deps: elysia exact, `db`, `shared`), `apps/api-backend/src/{index,app}.ts`, `apps/api-backend/src/lib/{auth,context}.ts`, `apps/api-backend/src/modules/models/{index,models,service}.ts`, remove `apps/api-backend/index.ts`, tests.
 - **Notes:**

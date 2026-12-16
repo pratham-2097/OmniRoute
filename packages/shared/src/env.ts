@@ -40,3 +40,8 @@ export const dashboardEnvSchema = Type.Object({
   BUN_PUBLIC_ADMIN_API_URL: Type.String({ minLength: 1 }),
   DASHBOARD_PORT: port(3001),
 });
+
+export const gatewayEnvSchema = Type.Object({
+  DATABASE_URL: Type.String({ minLength: 1 }),
+  GATEWAY_PORT: port(4000),
+});

@@ -1,4 +1,4 @@
-import { formatUsd } from "shared";
+import { formatUsd } from "shared/money";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useElysiaClient } from "@/providers/Eden";
 import { DashboardLayout } from "@/components/DashboardLayout";

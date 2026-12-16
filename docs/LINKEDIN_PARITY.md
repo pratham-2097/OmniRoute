@@ -16,6 +16,8 @@ M1-02: balances/consumed totals use BigInt micros, JSON money is string encoded,
 
 M1-03: AES-GCM tamper/rotation/IV tests and BigInt pricing-rounding/cache-price tests pass; billing on gateway requests is still pending.
 
+M1-04/M1-05: encrypted provider credential management/rotation and gateway hashed-key authentication, health/readiness and enabled-model listing pass locally. Proxying, token metering, usage logging and full parity remain pending.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |
