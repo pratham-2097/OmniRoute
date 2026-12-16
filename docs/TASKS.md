@@ -86,7 +86,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - `grep -rn "localStorage\|sessionStorage" apps/dashboard-frontend/src` prints nothing.
 - **Depends on:** M0-03.
 
-### [ ] M0-05 API key route fixes: missing await, status codes, `credisConsumed` typo
+### [x] M0-05 API key route fixes: missing await, status codes, `credisConsumed` typo
+- Regression reproduced: foreign-key update returned 200 before the fix; acceptance now checks 404 and persisted owned-key updates.
 - **Goal:** fix the known contract bugs in the api-keys module and its UI.
 - **Files:** `apps/primary-backend/src/modules/apiKeys/{index,models,service}.ts`, `apps/primary-backend/src/modules/payments/{index,models}.ts`, `apps/dashboard-frontend/src/pages/{ApiKeys,Credits,Dashboard}.tsx`, new `apps/primary-backend/src/modules/apiKeys/apiKeys.test.ts`.
 - **Notes:**

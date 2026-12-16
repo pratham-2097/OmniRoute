@@ -132,7 +132,7 @@ export function Credits() {
                         {key.name}
                       </span>
                       <span className="tabular-nums font-medium">
-                        {(key.credisConsumed ?? 0).toLocaleString()}
+                        {(key.creditsConsumed ?? 0).toLocaleString()}
                       </span>
                     </div>
                   ))}

@@ -13,7 +13,7 @@ export const app = new Elysia({ prefix: "payments" }).use(authPlugin).post(
         credits,
       };
     } catch (e) {
-      return status(411, {
+      return status(500, {
         message: "Onramp failed" as const,
       });
     }
@@ -21,7 +21,7 @@ export const app = new Elysia({ prefix: "payments" }).use(authPlugin).post(
   {
     response: {
       200: PaymentsModel.onrampResponseSchema,
-      411: PaymentsModel.onrampFailedResponseSchema,
+      500: PaymentsModel.onrampFailedResponseSchema,
     },
   },
 );

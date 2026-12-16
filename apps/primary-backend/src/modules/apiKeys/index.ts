@@ -1,4 +1,5 @@
 import { authPlugin } from "../../middleware";
+import { Prisma } from "../../../../../packages/db/generated/prisma/client";
 import Elysia, { t } from "elysia";
 import { ApiKeyModel } from "./models";
 import { ApiKeyService } from "./service";
@@ -40,9 +41,9 @@ export const app = new Elysia({ prefix: "api-keys" })
   )
   .put(
     "/",
-    ({ body, userId, status }) => {
+    async ({ body, userId, status }) => {
       try {
-        ApiKeyService.updateApiKeyDisabled(
+        await ApiKeyService.updateApiKeyDisabled(
           Number(body.id),
           Number(userId),
           body.disabled,
@@ -51,16 +52,23 @@ export const app = new Elysia({ prefix: "api-keys" })
           message: "Updated api key successfully",
         };
       } catch (e) {
-        return status(411, {
-          message: "Updating api key unsuccessful",
-        });
+        return status(
+          e instanceof Prisma.PrismaClientKnownRequestError &&
+            e.code === "P2025"
+            ? 404
+            : 500,
+          {
+            message: "Updating api key unsuccessful",
+          },
+        );
       }
     },
     {
       body: ApiKeyModel.updateApiKeySchema,
       response: {
         200: ApiKeyModel.updateApiKeyResponseSchema,
-        411: ApiKeyModel.disableApiKeyResponseFailedSchema,
+        404: ApiKeyModel.disableApiKeyResponseFailedSchema,
+        500: ApiKeyModel.disableApiKeyResponseFailedSchema,
       },
     },
   )
@@ -73,15 +81,22 @@ export const app = new Elysia({ prefix: "api-keys" })
           message: "Api key deleted successfully",
         };
       } catch (e) {
-        return status(411, {
-          message: "Api key deletetion failed",
-        });
+        return status(
+          e instanceof Prisma.PrismaClientKnownRequestError &&
+            e.code === "P2025"
+            ? 404
+            : 500,
+          {
+            message: "Api key deletetion failed",
+          },
+        );
       }
     },
     {
       response: {
         200: ApiKeyModel.deleteApiKeyResponseSchema,
-        411: ApiKeyModel.deleteApiKeyResponseFailedSchema,
+        404: ApiKeyModel.deleteApiKeyResponseFailedSchema,
+        500: ApiKeyModel.deleteApiKeyResponseFailedSchema,
       },
     },
   );
