@@ -194,7 +194,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: round trip; tampered tag throws; wrong key version throws; IV unique across 1,000 calls; `costMicros` cases (zero, 1 token at $0.05/MTok → 1, cache read/write, null cache price falls back to input price); `bun test packages/shared` passes.
 - **Depends on:** M0-03.
 
-### [ ] M1-04 Encrypted provider credentials + admin endpoints + env import
+### [x] M1-04 Encrypted provider credentials + admin endpoints + env import
+- Required scope extensions: shared crypto output byte arrays explicitly use ArrayBuffer for Prisma 7 compatibility; admin startup validates the master key; DB script workspace declares shared.
 - **Goal:** provider keys are stored encrypted (BYOK) and managed through the admin API.
 - **Files:** new `apps/primary-backend/src/modules/providerCredentials/{index,models,service}.ts`, `apps/primary-backend/src/app.ts`, new `packages/db/scripts/import-provider-keys.ts`, root `package.json` (`providers:import-env`), new `packages/db/scripts/rotate-master-key.ts` (`keys:rotate`).
 - **Notes:** admin-only `GET/POST/DELETE /admin/provider-credentials`; list shows `label`, `provider`, `last4`, `enabled`, `priority`, never the secret. Import script reads `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY` if set and upserts one credential each. Rotation re-encrypts all rows with the current key version.

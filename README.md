@@ -523,3 +523,17 @@ resets legacy balances and consumed totals, whose units were undefined, to zero
 and inserts a zero GRANT for each existing user. New accounts receive
 `SIGNUP_GRANT_MICROS` (default zero) through the ledger. Admin grants also write
 the ledger atomically; the old grant transaction rows remain historical only.
+
+Provider credentials require `OMNIROUTE_MASTER_KEY`, the base64 encoding of 32
+random bytes; admin startup validates it. Admin-only `/admin/provider-credentials`
+GET/POST/DELETE endpoints show metadata and last-four characters, never the key.
+POST accepts `{providerId, label, secret, priority?}`. Provider API keys are stored
+only as AES-256-GCM ciphertext.
+
+After seeding, set provider key environment variables and run
+`bun run providers:import-env`; repeated imports update one `env-import` credential
+per provider. These variables are read only by the import script. For rotation,
+set the new `OMNIROUTE_MASTER_KEY`, increment `OMNIROUTE_MASTER_KEY_VERSION`, set
+`OMNIROUTE_MASTER_KEY_PREVIOUS` to the old key, then run `bun run keys:rotate`.
+The previous key is interpreted as version current minus one. Keep the old key
+until rotation succeeds; the script updates credentials in one transaction.

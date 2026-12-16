@@ -1,3 +1,4 @@
+import { app as providerCredentialsApp } from "./modules/providerCredentials";
 import { Elysia } from "elysia";
 import { app as authApp } from "./modules/auth";
 import { app as apiKeyApp } from "./modules/apiKeys";
@@ -9,6 +10,7 @@ export const app = new Elysia()
   .use(apiKeyApp)
   .use(modelsApp)
   .use(creditsApp)
-  .use(ledgerApp);
+  .use(ledgerApp)
+  .use(providerCredentialsApp);
 
 export type App = typeof app;

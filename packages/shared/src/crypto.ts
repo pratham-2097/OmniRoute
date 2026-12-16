@@ -1,9 +1,9 @@
 import { Type } from "@sinclair/typebox";
 import { loadEnv } from "./env";
 export interface Encrypted {
-  ciphertext: Uint8Array;
-  iv: Uint8Array;
-  authTag: Uint8Array;
+  ciphertext: Uint8Array<ArrayBuffer>;
+  iv: Uint8Array<ArrayBuffer>;
+  authTag: Uint8Array<ArrayBuffer>;
   keyVersion: number;
 }
 export interface CryptoKeys {
