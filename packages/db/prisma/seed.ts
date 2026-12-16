@@ -1,25 +1,17 @@
-import "dotenv/config";
 import { prisma } from "../index";
+import { seedModels } from "./seed-models";
 import { seedProviders } from "./seed-providers";
 import { seedModelProviderMappings } from "./seed-model-provider-mappings";
-
-async function main() {
-  const providerResult = await seedProviders();
-  const mappingResult = await seedModelProviderMappings();
-
-  console.log(
-    `Seed complete. Inserted ${providerResult.count} provider row(s), ${mappingResult.count} model-provider mapping row(s).`,
-  );
+export async function seedCatalog() {
+  await seedProviders();
+  await seedModels();
+  await seedModelProviderMappings();
 }
-
-main()
-  .catch((error) => {
-    console.error(
-      "Failed to seed Provider / ModelProviderMapping rows:",
-      error,
-    );
-    process.exitCode = 1;
-  })
-  .finally(async () => {
+if (import.meta.main) {
+  try {
+    await seedCatalog();
+    process.stdout.write("Catalog seeded (prices loaded from pricing.json)\n");
+  } finally {
     await prisma.$disconnect();
-  });
+  }
+}

@@ -54,8 +54,8 @@ export abstract class ModelsService {
       providerId: mapping.provider.id.toString(),
       providerName: mapping.provider.name,
       providerWebsite: mapping.provider.website,
-      inputTokenCost: mapping.inputTokenCost,
-      outputTokenCost: mapping.outputTokenCost,
+      inputPriceMicrosPerMTok: mapping.inputPriceMicrosPerMTok.toString(),
+      outputPriceMicrosPerMTok: mapping.outputPriceMicrosPerMTok.toString(),
     }));
   }
 }

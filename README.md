@@ -505,3 +505,13 @@ signup returns 409; exceeding the signin limit returns 429 with `retry-after`.
 Use a separate Redis logical database for tests (for example `/15` in `REDIS_URL`).
 
 The CI workflow runs on pull requests and pushes to main with Bun 1.3.9, PostgreSQL, and Redis. It creates separate test/shadow databases, applies migrations, checks drift, and runs `bun run ci`; it needs no repository secrets.
+
+Catalog prices in `packages/db/prisma/pricing.json` are micro-dollars per million
+tokens, encoded as integer strings. They ship as zero placeholders matching
+`pricing.example.json`; fill them from official provider pricing before live use.
+Run `bun run db:seed` after editing. Zero is not a claim that upstream service is
+free. Retired GPT-3.5 Turbo, GPT-4o May 2024, and Claude 3.7 mappings are disabled;
+Gemini 2.5 Pro is disabled because Google documents automatic rerouting to another
+model. Existing catalog entries are retained for history. Public model-provider
+responses now expose `inputPriceMicrosPerMTok` and `outputPriceMicrosPerMTok` as
+strings.

@@ -10,6 +10,8 @@ M0-07: keys are generated with CSPRNG, SHA-256 hashed in storage, revealed once 
 
 M0-08: persisted roles, admin-only grants, signin limits and duplicate-email handling are covered by local tests. Production-grade claim remains pending the later milestones.
 
+M1-01: five provider records and complete integer-price mappings are seeded and tested; routing and live provider calls remain pending.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

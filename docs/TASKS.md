@@ -158,7 +158,9 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 
 ## M1: LinkedIn parity (every claim true and tested)
 
-### [ ] M1-01 Catalog schema: unique slugs, aliases, provider kinds, routing and price columns
+### [x] M1-01 Catalog schema: unique slugs, aliases, provider kinds, routing and price columns
+- Verify sources: Google compatibility https://ai.google.dev/gemini-api/docs/openai and model catalog https://ai.google.dev/gemini-api/docs/models; Anthropic IDs/deprecations https://platform.claude.com/docs/en/about-claude/model-deprecations; OpenAI https://developers.openai.com/api/docs/deprecations and https://developers.openai.com/api/docs/models/gpt-5-nano; Mistral https://docs.mistral.ai/models/mistral-small-4-0-26-03. Retired models and Gemini automatic-reroute mapping are disabled, not replaced.
+- Required scope extension: admin model/provider schemas and service serialize the renamed BigInt price fields as strings.
 - **Goal:** `ModelProviderMapping` can drive real routing and integer pricing.
 - **Files:** `packages/db/prisma/schema.prisma` + migration, `packages/db/prisma/seed*.ts`, new `packages/db/prisma/pricing.json`, new `packages/db/prisma/pricing.example.json`, new `packages/db/prisma/catalog.test.ts`.
 - **Notes:**

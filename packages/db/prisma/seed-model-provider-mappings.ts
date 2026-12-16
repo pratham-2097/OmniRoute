@@ -1,34 +1,32 @@
 import { prisma } from "../index";
-
-const modelProviderMappingRows = [
-  { id: 6, inputTokenCost: 0, modelId: 6, outputTokenCost: 0, providerId: 2 },
-  { id: 7, inputTokenCost: 0, modelId: 7, outputTokenCost: 0, providerId: 2 },
-  { id: 4, inputTokenCost: 0, modelId: 4, outputTokenCost: 0, providerId: 1 },
-  { id: 5, inputTokenCost: 0, modelId: 5, outputTokenCost: 0, providerId: 1 },
-  { id: 1, inputTokenCost: 0, modelId: 1, outputTokenCost: 0, providerId: 3 },
-  { id: 2, inputTokenCost: 0, modelId: 2, outputTokenCost: 0, providerId: 3 },
-  { id: 3, inputTokenCost: 0, modelId: 3, outputTokenCost: 0, providerId: 3 },
-] as const;
-
+import { catalogModels } from "./seed-models";
+import prices from "./pricing.json";
 export async function seedModelProviderMappings() {
-  const createResult = await prisma.modelProviderMapping.createMany({
-    data: [...modelProviderMappingRows],
-    skipDuplicates: true,
-  });
-
-  await Promise.all(
-    modelProviderMappingRows.map((mapping) =>
-      prisma.modelProviderMapping.update({
-        where: { id: mapping.id },
-        data: {
-          inputTokenCost: mapping.inputTokenCost,
-          outputTokenCost: mapping.outputTokenCost,
-          modelId: mapping.modelId,
-          providerId: mapping.providerId,
-        },
-      }),
-    ),
-  );
-
-  return createResult;
+  for (const row of catalogModels) {
+    const model = await prisma.model.findUniqueOrThrow({
+      where: { slug: row.slug },
+    });
+    const provider = await prisma.provider.findUniqueOrThrow({
+      where: { slug: row.provider },
+    });
+    const key = `${row.provider}:${row.slug}`;
+    const price = prices[key as keyof typeof prices];
+    if (!price || Object.values(price).some((value) => !/^\d+$/.test(value)))
+      throw new Error(`Missing or invalid catalog prices: ${key}`);
+    const data = {
+      upstreamModelId: row.upstreamModelId,
+      enabled: row.enabled,
+      inputPriceMicrosPerMTok: BigInt(price.input),
+      outputPriceMicrosPerMTok: BigInt(price.output),
+      cacheReadPriceMicrosPerMTok: BigInt(price.cacheRead),
+      cacheWritePriceMicrosPerMTok: BigInt(price.cacheWrite),
+    };
+    await prisma.modelProviderMapping.upsert({
+      where: {
+        modelId_providerId: { modelId: model.id, providerId: provider.id },
+      },
+      create: { modelId: model.id, providerId: provider.id, ...data },
+      update: data,
+    });
+  }
 }

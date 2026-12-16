@@ -57,6 +57,20 @@ model OnrampTransaction {
   user   User   @relation(fields: [userId], references: [id])
 }
 
+enum ApiFormat {
+ OPENAI_CHAT
+ ANTHROPIC_MESSAGES
+ OPENAI_RESPONSES
+}
+enum ProviderKind {
+ OPENAI
+ ANTHROPIC
+ GEMINI
+ MISTRAL
+ OPENROUTER
+ OPENAI_COMPATIBLE
+}
+
 model Company {
   id      Int     @id @default(autoincrement())
   name    String
@@ -67,13 +81,20 @@ model Company {
 model Model {
   id                    Int                    @id @default(autoincrement())
   name                  String
-  slug                  String
+  slug                  String @unique
+  aliases String[] @default([])
+  contextWindow Int?
   companyId             Int
   company               Company                @relation(fields: [companyId], references: [id])
   modelProviderMappings ModelProviderMapping[]
 }
 
 model Provider {
+ slug String @unique
+ kind ProviderKind
+ apiFormat ApiFormat
+ baseUrl String
+ enabled Boolean @default(true)
   id                    Int                    @id @default(autoincrement())
   name                  String
   website               String
@@ -84,11 +105,19 @@ model ModelProviderMapping {
   id              Int            @id @default(autoincrement())
   modelId         Int
   providerId      Int
-  inputTokenCost  Int
-  outputTokenCost Int
+  upstreamModelId String
+  priority Int @default(100)
+  enabled Boolean @default(true)
+  inputPriceMicrosPerMTok BigInt
+  outputPriceMicrosPerMTok BigInt
+  cacheReadPriceMicrosPerMTok BigInt?
+  cacheWritePriceMicrosPerMTok BigInt?
+  supportsStreaming Boolean @default(true)
+  supportsTools Boolean @default(true)
   model           Model          @relation(fields: [modelId], references: [id])
   provider        Provider       @relation(fields: [providerId], references: [id])
   conversations   Conversation[]
+ @@unique([modelId, providerId])
 }
 
 model Conversation {
