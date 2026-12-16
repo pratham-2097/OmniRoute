@@ -544,3 +544,10 @@ The gateway skeleton runs with `bun run --cwd apps/api-backend dev` on
 or `x-api-key`, and lists models with an enabled provider mapping. Model `created`
 is zero because the catalog does not store release timestamps. The server idle
 timeout is 255 seconds. Chat proxying and request metering are not implemented yet.
+
+`POST /v1/chat/completions` now forwards OpenAI-format JSON and SSE requests to
+enabled OpenAI-compatible mappings. Native provider errors are passed through;
+usage-only SSE frames injected by the gateway are hidden unless requested by the
+client. Missing usage is marked estimated. Billing/reserve/settle is still pending
+M1-09. Tests use in-process mock upstreams and fake encrypted provider credentials;
+no live provider keys or external calls are needed.

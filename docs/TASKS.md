@@ -214,7 +214,9 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests via `app.handle(new Request(...))`: no key → 401 OpenAI shape; deleted key → 401; valid key → `/v1/models` lists seeded models; `bun run --cwd apps/api-backend dev` serves `/healthz` 200.
 - **Depends on:** M1-02, M1-03.
 
-### [ ] M1-06 Adapter interface + OpenAI-compatible adapter (OpenAI, Mistral, Gemini, OpenRouter)
+### [x] M1-06 Adapter interface + OpenAI-compatible adapter (OpenAI, Mistral, Gemini, OpenRouter)
+- Verified: Google compatibility docs demonstrate stream_options.include_usage and tool calls (https://ai.google.dev/gemini-api/docs/openai); Mistral documents optional usage on CompletionChunk (https://docs.mistral.ai/api/endpoint/chat). Missing stream usage is estimated and marked; live calls remain untested without provider keys.
+- Scope extensions: shared gateway timeout configuration, DB enum type exports, and reusable testkit DB/credential fixtures support the adapter contract and authenticated mock tests.
 - **Goal:** `/v1/chat/completions` works, streaming and non-streaming, against any OpenAI-compatible upstream.
 - **Files:** `apps/api-backend/src/providers/{types,registry,openai-compatible}.ts`, `apps/api-backend/src/stream/sse.ts` (+ fuzz test), `apps/api-backend/src/modules/chat/{index,models,service}.ts`, `packages/testkit/src/mock-upstream.ts`, tests.
 - **Notes:**

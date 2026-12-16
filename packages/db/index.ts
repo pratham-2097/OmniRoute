@@ -26,3 +26,4 @@ const adapter = new PrismaPg({
 export const prisma = new PrismaClient({
   adapter,
 });
+export type { ApiFormat, ProviderKind } from "./generated/prisma/client";

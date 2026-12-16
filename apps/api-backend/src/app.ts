@@ -1,3 +1,4 @@
+import { app as chatApp } from "./modules/chat";
 import { Elysia, t } from "elysia";
 import { prisma } from "db";
 import { app as modelsApp } from "./modules/models";
@@ -25,4 +26,5 @@ export const app = new Elysia()
       },
     },
   )
-  .use(modelsApp);
+  .use(modelsApp)
+  .use(chatApp);

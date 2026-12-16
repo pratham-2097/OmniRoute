@@ -42,6 +42,9 @@ export const dashboardEnvSchema = Type.Object({
 });
 
 export const gatewayEnvSchema = Type.Object({
+  UPSTREAM_FIRST_BYTE_TIMEOUT_MS: Type.Integer({ minimum: 1, default: 120000 }),
+  UPSTREAM_IDLE_TIMEOUT_MS: Type.Integer({ minimum: 1, default: 60000 }),
+  UPSTREAM_TOTAL_TIMEOUT_MS: Type.Integer({ minimum: 1, default: 900000 }),
   DATABASE_URL: Type.String({ minLength: 1 }),
   GATEWAY_PORT: port(4000),
 });
