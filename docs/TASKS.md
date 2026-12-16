@@ -28,6 +28,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 ## M0: Harden the base
 
 ### [ ] M0-01 Repo hygiene and pinned dependencies
+- Implementation and task acceptance checks pass locally. BLOCKED: full definition of done requires `bun run ci`, which is introduced by M0-02 and does not exist yet.
 - **Goal:** clean leftovers and make installs reproducible before any feature work.
 - **Files:** `package.json` (root), `apps/primary-backend/package.json`, `apps/api-backend/package.json`, `packages/db/package.json`, `apps/dashboard-frontend/package.json`, delete `apps/index.ts`, `apps/package.json`, `apps/bun.lock`, `apps/README.md`, `apps/.gitignore`, `apps/.cursor/`; `CLAUDE.md`; `bun.lock`.
 - **Notes:**

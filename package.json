@@ -1,5 +1,5 @@
 {
-  "name": "downloads",
+  "name": "omniroute",
   "private": true,
   "scripts": {
     "build": "turbo run build",
@@ -9,7 +9,6 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
-    "elysia": "^1.4.27",
     "prettier": "^3.7.4",
     "turbo": "^2.8.10",
     "typescript": "5.9.2"
@@ -21,8 +20,5 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ],
-  "dependencies": {
-    "@elysiajs/eden": "^1.4.8"
-  }
+  ]
 }
