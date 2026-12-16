@@ -161,4 +161,12 @@ SPEC and TASKS mark some facts **[verify]** (library APIs, client config keys, h
 
 If blocked: leave `[ ]`, add `BLOCKED: <reason>` under the task, and stop. Never mark a task done with failing acceptance checks.
 
-Commits and PRs: never add AI co-author trailers (`Co-authored-by:` for Codex, Claude or any assistant). This rule comes from the repo owner and is also in CLAUDE.md.
+Commits and PRs (repo owner's rule, also in CLAUDE.md): never add `Co-authored-by:` trailers for Codex, Claude or any assistant, and never add watermark text such as "Generated with", "Created by Codex/Claude", robot emoji, or AI tool links to commit messages, PR titles, PR bodies or code comments. Commit as the configured git user only. Messages are plain: `<type>(<scope>): <ID> <summary>`.
+
+## Batch mode (fast path)
+When Pratham gives a range of tasks (for example "M0-04 to M0-09"):
+- Do them in order, one branch and one commit per task, without waiting for "next" between tasks.
+- Run `bun run ci` after each task. If it fails, fix and re-run; if it still fails after two attempts, stop and report.
+- Stop early only for: BLOCKED, VERIFY-FAILED, a decision only Pratham can make, or a missing secret.
+- Do not write a long report per task. At the end of the batch give one report: tasks done (ID + short SHA), what now works, anything that does not, manual test steps for the batch (numbered, with expected results), decisions and tools chosen (one line each), and what Pratham must do himself.
+- Never push to GitHub unless Pratham says so.
