@@ -8,16 +8,18 @@ async function main() {
   const mappingResult = await seedModelProviderMappings();
 
   console.log(
-    `Seed complete. Inserted ${providerResult.count} provider row(s), ${mappingResult.count} model-provider mapping row(s).`
+    `Seed complete. Inserted ${providerResult.count} provider row(s), ${mappingResult.count} model-provider mapping row(s).`,
   );
 }
 
 main()
   .catch((error) => {
-    console.error("Failed to seed Provider / ModelProviderMapping rows:", error);
+    console.error(
+      "Failed to seed Provider / ModelProviderMapping rows:",
+      error,
+    );
     process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();
   });
-

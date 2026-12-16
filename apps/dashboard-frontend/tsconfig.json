@@ -23,7 +23,8 @@
 
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "elysia": ["../primary-backend/node_modules/elysia"]
     },
 
     // Some stricter flags (disabled by default)

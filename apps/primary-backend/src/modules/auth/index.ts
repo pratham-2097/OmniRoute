@@ -1,16 +1,15 @@
 import { Cookie, Elysia } from "elysia";
 import { AuthModel } from "./models";
 import { AuthService } from "./service";
-import { jwt } from '@elysiajs/jwt'
-
+import { jwt } from "@elysiajs/jwt";
 
 export const app = new Elysia({ prefix: "auth" })
 
-.use(
+  .use(
     jwt({
-      name: 'jwt',
-      secret: process.env.JWT_SECRET!
-    })
+      name: "jwt",
+      secret: process.env.JWT_SECRET!,
+    }),
   )
 
   .post(
@@ -34,27 +33,27 @@ export const app = new Elysia({ prefix: "auth" })
         200: AuthModel.signupResponseSchema,
         400: AuthModel.signupFailedResponseSchema,
       },
-    }
+    },
   )
   .post(
     "/sign-in",
     async ({ jwt, body, status, cookie: { auth } }) => {
       const { correctCredentials, userId } = await AuthService.signin(
         body.email,
-        body.password
+        body.password,
       );
 
       if (correctCredentials && userId) {
-        const token = await  jwt.sign({userId})
+        const token = await jwt.sign({ userId });
 
-        if (!auth){
-            auth = new Cookie("auth", {});    
+        if (!auth) {
+          auth = new Cookie("auth", {});
         }
 
-        auth.set({         
+        auth.set({
           value: token,
           httpOnly: true,
-          maxAge: 7 * 86400, 
+          maxAge: 7 * 86400,
         });
 
         return {
@@ -72,5 +71,5 @@ export const app = new Elysia({ prefix: "auth" })
         200: AuthModel.signinResponseSchema,
         403: AuthModel.signinFailureSchema,
       },
-    }
+    },
   );

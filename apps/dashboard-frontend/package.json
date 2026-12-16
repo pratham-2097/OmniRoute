@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "bun --hot --port 3001 src/index.ts",
     "start": "NODE_ENV=production bun src/index.ts",
-    "build": "bun run build.ts"
+    "build": "bun run build.ts",
+    "test": "bun test --pass-with-no-tests",
+    "check-types": "tsc --noEmit",
+    "lint": "prettier --check ."
   },
   "dependencies": {
     "@radix-ui/react-label": "2.1.8",

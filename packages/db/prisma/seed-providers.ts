@@ -8,7 +8,7 @@ const providerRows = [
 
 export async function seedProviders() {
   const createResult = await prisma.provider.createMany({
-    data: providerRows,
+    data: [...providerRows],
     skipDuplicates: true,
   });
 
@@ -17,8 +17,8 @@ export async function seedProviders() {
       prisma.provider.update({
         where: { id: provider.id },
         data: { name: provider.name, website: provider.website },
-      })
-    )
+      }),
+    ),
   );
 
   return createResult;

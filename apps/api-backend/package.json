@@ -8,5 +8,10 @@
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests",
+    "check-types": "tsc --noEmit",
+    "lint": "prettier --check ."
   }
 }

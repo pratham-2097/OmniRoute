@@ -54,17 +54,17 @@ const modelRows = [
 
 async function main() {
   const companyResult = await prisma.company.createMany({
-    data: companyRows,
+    data: [...companyRows],
     skipDuplicates: true,
   });
 
   const modelResult = await prisma.model.createMany({
-    data: modelRows,
+    data: [...modelRows],
     skipDuplicates: true,
   });
 
   console.log(
-    `Seed complete. Inserted ${companyResult.count} company row(s), ${modelResult.count} model row(s).`
+    `Seed complete. Inserted ${companyResult.count} company row(s), ${modelResult.count} model row(s).`,
   );
 }
 
