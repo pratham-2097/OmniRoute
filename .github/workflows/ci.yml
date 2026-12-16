@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16.16-bookworm
+        image: public.ecr.aws/docker/library/postgres:16.16-bookworm
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -24,7 +24,7 @@ jobs:
           --health-cmd "pg_isready -U postgres -d omniroute"
           --health-interval 2s --health-timeout 5s --health-retries 30
       redis:
-        image: redis:7.4.12-bookworm
+        image: public.ecr.aws/docker/library/redis:7.4.12-bookworm
         ports: [6379:6379]
         options: >-
           --health-cmd "redis-cli ping"
