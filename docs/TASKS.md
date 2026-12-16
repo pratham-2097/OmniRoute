@@ -54,7 +54,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run check-types && bun run lint && bun run test` exits 0.
 - **Depends on:** M0-01.
 
-### [ ] M0-03 Local infra, env config and no hardcoded URLs
+### [x] M0-03 Local infra, env config and no hardcoded URLs — b3893e0
 - Verified: Bun 1.3.9 dev `serve.static.env` and `Bun.build({ env: "BUN_PUBLIC_*" })` both embed the configured public URL (https://bun.sh/docs/bundler#env).
 - Acceptance passed: Compose services healthy; no localhost in app source; missing JWT_SECRET exits nonzero; `bun run ci` passes (20 tasks). Existing migrations and testkit reset verified against omniroute_test.
 - **Goal:** one command brings up Postgres + Redis; every service reads validated env; no `localhost` literals in app code.
