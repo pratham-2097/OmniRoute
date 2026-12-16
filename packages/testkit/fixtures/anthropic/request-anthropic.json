@@ -1,0 +1,47 @@
+{
+  "model": "claude-fixture",
+  "messages": [
+    {
+      "role": "user",
+      "content": [{ "type": "text", "text": "Weather in Paris?" }]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call-fixture",
+          "name": "weather",
+          "input": { "city": "Paris" }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "call-fixture",
+          "content": "Sunny"
+        },
+        { "type": "text", "text": "Explain." }
+      ]
+    }
+  ],
+  "max_tokens": 4096,
+  "stream": false,
+  "system": [{ "type": "text", "text": "Use tools carefully." }],
+  "stop_sequences": ["END"],
+  "tools": [
+    {
+      "name": "weather",
+      "description": "Read weather",
+      "input_schema": {
+        "type": "object",
+        "properties": { "city": { "type": "string" } },
+        "required": ["city"]
+      }
+    }
+  ],
+  "tool_choice": { "type": "auto" }
+}

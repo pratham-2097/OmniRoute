@@ -42,6 +42,7 @@ export const dashboardEnvSchema = Type.Object({
 });
 
 export const gatewayEnvSchema = Type.Object({
+  ANTHROPIC_DEFAULT_MAX_TOKENS: Type.Integer({ minimum: 1, default: 4096 }),
   UPSTREAM_FIRST_BYTE_TIMEOUT_MS: Type.Integer({ minimum: 1, default: 120000 }),
   UPSTREAM_IDLE_TIMEOUT_MS: Type.Integer({ minimum: 1, default: 60000 }),
   UPSTREAM_TOTAL_TIMEOUT_MS: Type.Integer({ minimum: 1, default: 900000 }),

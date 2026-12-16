@@ -551,3 +551,9 @@ usage-only SSE frames injected by the gateway are hidden unless requested by the
 client. Missing usage is marked estimated. Billing/reserve/settle is still pending
 M1-09. Tests use in-process mock upstreams and fake encrypted provider credentials;
 no live provider keys or external calls are needed.
+
+OpenAI chat can now target Anthropic mappings. Translation supports text, system
+prompts, function tool calls/results, stop sequences and tool choice; unsupported
+content/parameters return 400 before upstream contact. Native Anthropic Messages
+and Claude Code are still deferred to M3 and never take this translation path.
+Anthropic-originated SSE errors become one OpenAI error event and close the stream.

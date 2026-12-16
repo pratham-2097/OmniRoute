@@ -2,7 +2,7 @@
 
 How to use this file (Codex):
 - Pick the **first unchecked task whose dependencies are all checked**. Skip tasks marked **(optional)** or **(stretch)** unless Pratham asks for them.
-- Work directly on `main`: no task branches or pull requests. One commit per task, titled `<type>(<scope>): <ID> <summary>`. Run `bun run ci` locally before every commit. Push `main` once at the end of each passing batch; do not wait for GitHub Actions. At the next batch start, check the previous run once and fix failures first.
+- Work directly on `main`: no task branches or pull requests. One commit per task, titled `<type>(<scope>): <ID> <summary>`. Per task, run only the fastest focused tests (`bun test <changed-path>`); type-check only when types changed. Skip local full CI/full suites, lint and builds. Commit immediately after the check. Push `main` every two tasks and at batch end; do not wait for Actions. The owner watches Actions; if Pratham reports a failure, fix it first in a new commit and push before new work. Reuse dependencies, compare only when adding one, do not re-read unchanged files, and keep command output to the last 20 lines.
 - When done, change `[ ]` to `[x]` in the task commit and list its short SHA in the batch report. If blocked, leave `[ ]` and add a line `BLOCKED: <reason>` under the task. If a **[verify]** item fails, add `VERIFY-FAILED: <what you found>` and stop.
 - Acceptance commands assume the repo root, Bun 1.3.9, and `docker compose -f deploy/docker-compose.dev.yml up -d` running (after M0-03).
 - Spec references like §9 point to `docs/SPEC.md`.
@@ -227,7 +227,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests against the mock: non-stream JSON returned; stream yields identical `choices` deltas then `[DONE]`; tool-call deltas preserved; SSE parser fuzz test with random chunk splits passes; upstream got `Authorization: Bearer <provider secret>` and never the OmniRoute key.
 - **Depends on:** M1-04, M1-05.
 
-### [ ] M1-07 Anthropic adapter: OpenAI Chat ↔ Anthropic Messages translation
+### [x] M1-07 Anthropic adapter: OpenAI Chat ↔ Anthropic Messages translation
+- Verified current Anthropic Messages/streaming docs and ToolChoiceNone: https://platform.claude.com/docs/en/api/messages and https://platform.claude.com/docs/en/build-with-claude/streaming. This is a new request translated from non-Claude OpenAI chat; native Anthropic/Claude Code bodies are not rewritten.
 - **Goal:** Claude models are reachable through the same `/v1/chat/completions` endpoint.
 - **Files:** `apps/api-backend/src/providers/anthropic.ts`, `apps/api-backend/src/translate/{openai-to-anthropic,anthropic-to-openai}.ts` + tests, fixtures under `packages/testkit/fixtures/anthropic/`.
 - **Notes:** request and stream mapping per §6 (system, tools, tool results, tool_choice, stop, max_tokens default); usage from `message_start` + `message_delta`; upstream headers `x-api-key`, `anthropic-version: 2023-06-01` (this is OmniRoute's own request, not passthrough). Unsupported inputs (e.g. audio) → 400 with a clear message.

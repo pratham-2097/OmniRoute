@@ -20,6 +20,8 @@ M1-04/M1-05: encrypted provider credential management/rotation and gateway hashe
 
 M1-06: OpenAI-compatible JSON/SSE proxying, tool-delta preservation, usage filtering and authenticated mock-route tests pass; real-provider proof and metering remain pending.
 
+M1-07: golden text/tool conversation and SSE translation fixtures pass against the mock Anthropic upstream, including cache usage and sequential tool indices. Live-provider and full parity proof remain pending.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

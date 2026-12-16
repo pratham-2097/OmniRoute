@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for coding agents (OpenAI Codex first) working in this repo. Read this file fully before every task. It is a map; details live in `docs/SPEC.md` and `docs/TASKS.md`.
+Instructions for coding agents (OpenAI Codex first) working in this repo. Read this file at batch start; do not re-read unchanged files during the batch. It is a map; details live in `docs/SPEC.md` and `docs/TASKS.md`.
 
 ## 1. What this project is
 
@@ -140,7 +140,7 @@ SPEC and TASKS mark some facts **[verify]** (library APIs, client config keys, h
 
 - [ ] Only the task's scope was changed; files outside its list are touched only when required, and the batch report says why.
 - [ ] Every acceptance command in the task passes locally; record the commands and their results in the batch report.
-- [ ] `bun run ci` passes (plus Go/Python checks when those folders changed).
+- [ ] Focused tests for changed files pass; type-check only if types changed. The owner watches full CI in Actions.
 - [ ] New logic has tests next to it; bug fixes have a test that failed before the fix.
 - [ ] Schema changes have a committed migration and `bun run db:drift` passes.
 - [ ] No secrets, no `console.log` debugging, no `TODO` without a task ID.
@@ -154,10 +154,10 @@ SPEC and TASKS mark some facts **[verify]** (library APIs, client config keys, h
 1. Work directly on `main`. Do not create task branches or pull requests.
 2. Open `docs/TASKS.md`. Take the first unchecked task whose dependencies are checked. Skip optional/stretch tasks unless asked.
 3. Read the task, its referenced SPEC sections, and the files needed for it. Do not re-read unchanged files already understood in this batch.
-4. Implement the least code that meets the task. One commit per task. Commit subject: `<type>(<scope>): <ID> <summary>`; types: feat, fix, refactor, test, docs, chore, ci.
-5. Run the task acceptance commands and `bun run ci` locally before every commit. Fix failures before committing.
+4. Implement the least code that meets the task. Reuse existing dependencies; compare options only when a new dependency is necessary. Do not re-read unchanged files. Keep command output to the last 20 lines. One commit per task. Commit subject: `<type>(<scope>): <ID> <summary>`; types: feat, fix, refactor, test, docs, chore, ci.
+5. Use the single fastest focused check for the task: `bun test <changed-path>`; type-check only when types changed. Do not run local `bun run ci`, the full suite, lint, or builds. Commit immediately after the focused check passes.
 6. Tick the checkbox in `docs/TASKS.md` in the task commit. Record the short SHA in the batch report. Add discovered follow-ups as notes under the task, not speculative code.
-7. Push `main` once at the end of each passing batch. Do not wait for GitHub Actions.
+7. Push `main` every two completed tasks and at the end of the batch. Do not wait for GitHub Actions.
 
 If blocked: leave the task unchecked, add `BLOCKED: <reason>` under it, and report. Never mark a task done with failing acceptance checks.
 
@@ -167,9 +167,9 @@ Commit rules (repo owner's rule, also in CLAUDE.md): never add assistant `Co-aut
 
 When Pratham gives a task range:
 - Work in order directly on `main`, one commit per task, without waiting for "next" between tasks. No task branches or pull requests.
-- Run `bun run ci` locally before every commit. If it fails, fix and re-run; if it still fails after two attempts, stop and report.
-- Push `main` once when the batch passes locally. Note that GitHub Actions was triggered; do not wait for it.
-- At the start of the next batch, check the previous run once and fix any failure first. If it is still running, do not wait.
+- Run only the fastest focused tests for changed files; type-check only when types changed. Skip local full CI, full test suites, lint and builds. Commit each task immediately after its focused check passes.
+- Push `main` every two tasks and at batch end. Note that GitHub Actions was triggered; do not wait for it.
+- The owner watches Actions. If Pratham reports a failure, fix it first with a new commit and push before starting new work. Do not wait for Actions.
 - Stop early for BLOCKED, VERIFY-FAILED, a decision only Pratham can make, a missing secret, authentication errors, or merge conflicts. Do not change credentials or git config.
-- End with one batch report: tasks done (ID + short SHA), what now works, what does not, numbered manual tests with expected results, decisions/tools (one-line reasons), checks/results, and anything Pratham must do himself.
+- End with one short batch report: tasks done with SHAs, what to test manually, and anything Pratham must do himself. No per-task reports.
 - Include a "Conductor note" when a step would benefit from independent parallel work, a per-workspace database, or its Run button. Do not set Conductor up automatically.

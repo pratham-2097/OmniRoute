@@ -1,3 +1,4 @@
+import { TranslationError } from "../../translate/openai-to-anthropic";
 import { prisma } from "db";
 import { decrypt, loadEnv, gatewayEnvSchema, openAiError } from "shared";
 import { getAdapter } from "../../providers/registry";
@@ -98,7 +99,9 @@ export abstract class ChatService {
             headers: result.headers,
           })
         : result.response;
-    } catch {
+    } catch (error) {
+      if (error instanceof TranslationError)
+        return openAiError(400, "invalid_request", error.message);
       return openAiError(
         502,
         "upstream_unavailable",

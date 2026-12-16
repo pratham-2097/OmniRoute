@@ -1,0 +1,21 @@
+{
+  "id": "msg-fixture",
+  "type": "message",
+  "model": "claude-fixture",
+  "content": [
+    { "type": "text", "text": "Checking." },
+    {
+      "type": "tool_use",
+      "id": "call-weather",
+      "name": "weather",
+      "input": { "city": "Paris" }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+    "input_tokens": 5,
+    "output_tokens": 7,
+    "cache_read_input_tokens": 3,
+    "cache_creation_input_tokens": 2
+  }
+}
