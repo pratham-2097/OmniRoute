@@ -503,3 +503,5 @@ write a transaction together. Signin is limited by IP and hashed email via Redis
 (`SIGNIN_MAX_ATTEMPTS=10`, `SIGNIN_WINDOW_SECONDS=900` by default). A duplicate
 signup returns 409; exceeding the signin limit returns 429 with `retry-after`.
 Use a separate Redis logical database for tests (for example `/15` in `REDIS_URL`).
+
+The CI workflow runs on pull requests and pushes to main with Bun 1.3.9, PostgreSQL, and Redis. It creates separate test/shadow databases, applies migrations, checks drift, and runs `bun run ci`; it needs no repository secrets.

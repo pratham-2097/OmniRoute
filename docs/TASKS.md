@@ -128,7 +128,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - Integration test: after create, the DB has no column holding the plaintext; `GET /api-keys` JSON does not contain the created key string.
 - **Depends on:** M0-05, M0-06.
 
-### [x] M0-08 Roles, remove the free onramp, sign-in rate limit, duplicate email 409
+### [x] M0-08 Roles, remove the free onramp, sign-in rate limit, duplicate email 409 — 95e334c
 - Verified Bun 1.3.9 RedisClient.send against Redis 7 (atomic INCR/EXPIRE in Lua); existing built-in client selected over adding ioredis.
 - Acceptance grep clarification: the removed endpoint is tested as 404; the required legacy Prisma transaction accessor remains in the new grant service.
 - **Goal:** close the "mint unlimited credits" hole and brute-force exposure.
@@ -145,6 +145,9 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Depends on:** M0-04, M0-06.
 
 ### [ ] M0-09 CI workflow
+- Local implementation verified: YAML parse/format, frozen install, generated client, all migrations on a fresh isolated database, drift (no difference), and full CI (20 tasks) pass. actionlint is not installed.
+- Verified official action docs: oven-sh/setup-bun@v2 (https://github.com/oven-sh/setup-bun) and actions/checkout@v7 (https://github.com/actions/checkout).
+- BLOCKED: acceptance requires a green hosted PR run. No push or PR creation was performed per owner instructions; leave unchecked until Pratham pushes and the workflow succeeds.
 - **Goal:** every PR runs typecheck, lint, tests and the drift check against real Postgres + Redis.
 - **Files:** new `.github/workflows/ci.yml`.
 - **Notes:** jobs on `ubuntu-latest`; services `postgres:16` and `redis:7` with healthchecks; `oven-sh/setup-bun` with `bun-version: 1.3.9` [verify action major]; steps: `bun install --frozen-lockfile`, `bun run db:generate`, `prisma migrate deploy` on the test DB, `bun run db:drift`, `bun run ci`. Concurrency group per branch. No secrets needed.
