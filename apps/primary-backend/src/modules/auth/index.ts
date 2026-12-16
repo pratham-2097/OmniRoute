@@ -1,16 +1,14 @@
-import { Cookie, Elysia } from "elysia";
+import { Elysia } from "elysia";
 import { AuthModel } from "./models";
 import { AuthService } from "./service";
-import { jwt } from "@elysiajs/jwt";
+import { jwtPlugin, authPlugin, unauthorized } from "../../middleware";
+import { env } from "../../config";
+import { prisma } from "db";
+import { t } from "elysia";
 
 export const app = new Elysia({ prefix: "auth" })
 
-  .use(
-    jwt({
-      name: "jwt",
-      secret: process.env.JWT_SECRET!,
-    }),
-  )
+  .use(jwtPlugin)
 
   .post(
     "/sign-up",
@@ -21,7 +19,6 @@ export const app = new Elysia({ prefix: "auth" })
           id: userId,
         };
       } catch (e) {
-        console.log(e);
         return status(400, {
           message: "Error while signing up",
         });
@@ -44,16 +41,21 @@ export const app = new Elysia({ prefix: "auth" })
       );
 
       if (correctCredentials && userId) {
-        const token = await jwt.sign({ userId });
-
-        if (!auth) {
-          auth = new Cookie("auth", {});
-        }
-
-        auth.set({
+        const user = await prisma.user.findUniqueOrThrow({
+          where: { id: Number(userId) },
+        });
+        const token = await jwt.sign({
+          sub: userId,
+          tv: user.tokenVersion,
+          exp: Math.floor(Date.now() / 1000) + env.JWT_TTL_SECONDS,
+        });
+        auth!.set({
           value: token,
           httpOnly: true,
-          maxAge: 7 * 86400,
+          secure: env.COOKIE_SECURE,
+          sameSite: "lax",
+          path: "/",
+          maxAge: env.JWT_TTL_SECONDS,
         });
 
         return {
@@ -70,6 +72,48 @@ export const app = new Elysia({ prefix: "auth" })
       response: {
         200: AuthModel.signinResponseSchema,
         403: AuthModel.signinFailureSchema,
+      },
+    },
+  )
+  .post(
+    "/sign-out",
+    ({ cookie: { auth } }) => {
+      auth!.set({
+        value: "",
+        httpOnly: true,
+        secure: env.COOKIE_SECURE,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 0,
+        expires: new Date(0),
+      });
+      return { message: "Signed out" };
+    },
+    { response: { 200: t.Object({ message: t.String() }) } },
+  )
+  .use(authPlugin)
+  .get(
+    "/me",
+    async ({ userId }) => {
+      const user = await prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+      });
+      return {
+        id: user.id.toString(),
+        email: user.email,
+        role: "MEMBER",
+        credits: user.credits,
+      };
+    },
+    {
+      response: {
+        200: t.Object({
+          id: t.String(),
+          email: t.String(),
+          role: t.String(),
+          credits: t.Number(),
+        }),
+        401: unauthorized,
       },
     },
   );

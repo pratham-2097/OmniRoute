@@ -1,0 +1,83 @@
+import { beforeAll, expect, test } from "bun:test";
+import { testDatabaseUrl } from "../../../../../packages/testkit/src/db";
+
+// Validate the isolated database before importing the application's database client.
+testDatabaseUrl();
+process.env.JWT_SECRET = "fixture-jwt-secret-at-least-32-characters";
+process.env.REDIS_URL ??= "redis://127.0.0.1:6379";
+process.env.CORS_ORIGINS = "https://example.com";
+const { app } = await import("../../app");
+const { prisma } = await import("db");
+const { jwt } = await import("@elysiajs/jwt");
+const email = `auth-${crypto.randomUUID()}@example.com`;
+let cookie = "";
+beforeAll(async () => {
+  await app.handle(
+    new Request("http://example.com/auth/sign-up", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password: "fixture-password" }),
+    }),
+  );
+});
+test("signin issues secure cookie and expiring JWT; signout clears it", async () => {
+  const response = await app.handle(
+    new Request("http://example.com/auth/sign-in", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password: "fixture-password" }),
+    }),
+  );
+  expect(response.status).toBe(200);
+  const header = response.headers.get("set-cookie")!;
+  expect(header).toContain("HttpOnly");
+  expect(header).toContain("Secure");
+  expect(header).toContain("SameSite=Lax");
+  cookie = header.split(";")[0]!;
+  const token = cookie.slice(cookie.indexOf("=") + 1);
+  expect(
+    JSON.parse(Buffer.from(token.split(".")[1]!, "base64url").toString()).exp,
+  ).toBeGreaterThan(Date.now() / 1000);
+  expect(
+    (
+      await app.handle(
+        new Request("http://example.com/auth/me", { headers: { cookie } }),
+      )
+    ).status,
+  ).toBe(200);
+  const out = await app.handle(
+    new Request("http://example.com/auth/sign-out", { method: "POST" }),
+  );
+  expect(out.headers.get("set-cookie")).toContain("Max-Age=0");
+});
+test("missing, expired and revoked tokens are rejected", async () => {
+  expect(
+    (await app.handle(new Request("http://example.com/auth/me"))).status,
+  ).toBe(401);
+  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+  const signer = jwt({ secret: process.env.JWT_SECRET! }).decorator.jwt;
+  const expired = await signer.sign({ sub: String(user.id), tv: 0, exp: 1 });
+  expect(
+    (
+      await app.handle(
+        new Request("http://example.com/auth/me", {
+          headers: { cookie: `auth=${expired}` },
+        }),
+      )
+    ).status,
+  ).toBe(401);
+  const revoked = await signer.sign({
+    sub: String(user.id),
+    tv: 99,
+    exp: Math.floor(Date.now() / 1000) + 60,
+  });
+  expect(
+    (
+      await app.handle(
+        new Request("http://example.com/auth/me", {
+          headers: { cookie: `auth=${revoked}` },
+        }),
+      )
+    ).status,
+  ).toBe(401);
+});

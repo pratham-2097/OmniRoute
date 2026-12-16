@@ -71,7 +71,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - Starting the admin API without `JWT_SECRET` exits non-zero with a message naming `JWT_SECRET`.
 - **Depends on:** M0-02.
 
-### [ ] M0-04 Shared auth middleware, JWT expiry, cookie flags, sign-out, /auth/me
+### [x] M0-04 Shared auth middleware, JWT expiry, cookie flags, sign-out, /auth/me
+- Verified: installed @elysiajs/jwt 1.4 types support numeric exp in the payload; auth acceptance tests pass. Turbo test passThroughEnv now explicitly passes isolated DB and auth configuration.
 - **Goal:** one auth plugin; JWTs expire; cookies are `secure` + `sameSite`; users can sign out.
 - **Files:** `apps/primary-backend/src/middleware.ts` (currently empty), `apps/primary-backend/src/modules/auth/{index,models,service}.ts`, `apps/primary-backend/src/modules/apiKeys/index.ts`, `apps/primary-backend/src/modules/payments/index.ts`, `packages/db/prisma/schema.prisma` (+ migration: `User.tokenVersion`), `apps/dashboard-frontend/src/components/DashboardLayout.tsx`, new `apps/dashboard-frontend/src/components/RequireAuth.tsx`, `apps/dashboard-frontend/src/App.tsx`, new `apps/primary-backend/src/modules/auth/auth.test.ts`.
 - **Notes:**

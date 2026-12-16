@@ -1,3 +1,5 @@
+import { useElysiaClient } from "../providers/Eden";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import {
@@ -20,9 +22,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const handleSignOut = () => {
-    // JWT cookie is httpOnly — cleared by the browser on sign-out redirect.
-    // A real /auth/sign-out endpoint can be called here once it's added to the backend.
+  const client = useElysiaClient();
+  const queryClient = useQueryClient();
+  const handleSignOut = async () => {
+    const result = await client.auth["sign-out"].post();
+    if (result.error) return;
+    queryClient.clear();
     navigate("/signin");
   };
 

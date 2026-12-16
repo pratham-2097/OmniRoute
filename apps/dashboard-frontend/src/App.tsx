@@ -1,4 +1,5 @@
 import "./index.css";
+import { RequireAuth } from "./components/RequireAuth";
 import { BrowserRouter, Routes, Route } from "react-router";
 import { Signin } from "./pages/Signin";
 import { Signup } from "./pages/Signup";
@@ -21,9 +22,11 @@ export function App() {
             <Route path={"/"} element={<Landing />} />
             <Route path={"/signup"} element={<Signup />} />
             <Route path={"/signin"} element={<Signin />} />
-            <Route path={"/dashboard"} element={<Dashboard />} />
-            <Route path={"/credits"} element={<Credits />} />
-            <Route path={"/api-keys"} element={<ApiKeys />} />
+            <Route element={<RequireAuth />}>
+              <Route path={"/dashboard"} element={<Dashboard />} />
+              <Route path={"/credits"} element={<Credits />} />
+              <Route path={"/api-keys"} element={<ApiKeys />} />
+            </Route>
           </Routes>
         </BrowserRouter>
       </ElysiaClientContextProvider>

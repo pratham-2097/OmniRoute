@@ -26,6 +26,8 @@ export const adminEnvSchema = Type.Object({
   JWT_SECRET: Type.String({ minLength: 32 }),
   CORS_ORIGINS: Type.String({ minLength: 1 }),
   ADMIN_API_PORT: port(3000),
+  JWT_TTL_SECONDS: Type.Integer({ minimum: 1, default: 604800 }),
+  COOKIE_SECURE: Type.Boolean({ default: true }),
 });
 export const dashboardEnvSchema = Type.Object({
   BUN_PUBLIC_ADMIN_API_URL: Type.String({ minLength: 1 }),

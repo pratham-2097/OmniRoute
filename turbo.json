@@ -19,7 +19,17 @@
     },
     "test": {
       "dependsOn": ["^check-types"],
-      "cache": false
+      "cache": false,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "DATABASE_URL_TEST",
+        "REDIS_URL",
+        "JWT_SECRET",
+        "CORS_ORIGINS",
+        "COOKIE_SECURE",
+        "JWT_TTL_SECONDS",
+        "NODE_ENV"
+      ]
     }
   }
 }

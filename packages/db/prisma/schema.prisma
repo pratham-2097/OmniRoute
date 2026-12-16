@@ -13,6 +13,7 @@ datasource db {
 model User {
   id                 Int                 @id @default(autoincrement())
   email              String              @unique
+  tokenVersion       Int @default(0)
   password           String
   credits            Int                 @default(1000)
   apiKeys            ApiKey[]

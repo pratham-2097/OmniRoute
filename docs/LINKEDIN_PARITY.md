@@ -4,6 +4,8 @@ The LinkedIn Projects entry for OmniRoute (Feb 2026 – Mar 2026) makes the clai
 
 Status column: `todo` → `done (<PR>)` when the proof passes in CI.
 
+M0-04: cookie/JWT expiry, signout, and revoked-token acceptance tests pass locally; parity remains pending full CI/protocol proof.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

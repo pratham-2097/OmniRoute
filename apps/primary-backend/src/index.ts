@@ -1,7 +1,6 @@
-import { loadEnv, adminEnvSchema } from "shared";
+import { env } from "./config";
 import { cors } from "@elysiajs/cors";
 
-const env = loadEnv(adminEnvSchema);
 const { app } = await import("./app");
 app
   .use(
