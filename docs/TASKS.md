@@ -71,7 +71,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - Starting the admin API without `JWT_SECRET` exits non-zero with a message naming `JWT_SECRET`.
 - **Depends on:** M0-02.
 
-### [x] M0-04 Shared auth middleware, JWT expiry, cookie flags, sign-out, /auth/me
+### [x] M0-04 Shared auth middleware, JWT expiry, cookie flags, sign-out, /auth/me — 8198528
 - Verified: installed @elysiajs/jwt 1.4 types support numeric exp in the payload; auth acceptance tests pass. Turbo test passThroughEnv now explicitly passes isolated DB and auth configuration.
 - **Goal:** one auth plugin; JWTs expire; cookies are `secure` + `sameSite`; users can sign out.
 - **Files:** `apps/primary-backend/src/middleware.ts` (currently empty), `apps/primary-backend/src/modules/auth/{index,models,service}.ts`, `apps/primary-backend/src/modules/apiKeys/index.ts`, `apps/primary-backend/src/modules/payments/index.ts`, `packages/db/prisma/schema.prisma` (+ migration: `User.tokenVersion`), `apps/dashboard-frontend/src/components/DashboardLayout.tsx`, new `apps/dashboard-frontend/src/components/RequireAuth.tsx`, `apps/dashboard-frontend/src/App.tsx`, new `apps/primary-backend/src/modules/auth/auth.test.ts`.
@@ -86,7 +86,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - `grep -rn "localStorage\|sessionStorage" apps/dashboard-frontend/src` prints nothing.
 - **Depends on:** M0-03.
 
-### [x] M0-05 API key route fixes: missing await, status codes, `credisConsumed` typo
+### [x] M0-05 API key route fixes: missing await, status codes, `credisConsumed` typo — bc2694f
 - Regression reproduced: foreign-key update returned 200 before the fix; acceptance now checks 404 and persisted owned-key updates.
 - **Goal:** fix the known contract bugs in the api-keys module and its UI.
 - **Files:** `apps/primary-backend/src/modules/apiKeys/{index,models,service}.ts`, `apps/primary-backend/src/modules/payments/{index,models}.ts`, `apps/dashboard-frontend/src/pages/{ApiKeys,Credits,Dashboard}.tsx`, new `apps/primary-backend/src/modules/apiKeys/apiKeys.test.ts`.
@@ -100,7 +100,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - `bun run check-types` passes (frontend uses the renamed field through Eden types).
 - **Depends on:** M0-04.
 
-### [x] M0-06 Migration drift fix, timestamps, indexes, drift check
+### [x] M0-06 Migration drift fix, timestamps, indexes, drift check — b14a686
 - Verified against installed Prisma 7.4 CLI: --from-migrations, --to-schema, --exit-code, and config datasource.shadowDatabaseUrl. Drift: no difference; migrated signup default test and full CI pass.
 - **Goal:** a fresh `migrate deploy` matches `schema.prisma`; core tables get timestamps and indexes.
 - **Files:** `packages/db/prisma/schema.prisma`, new migration under `packages/db/prisma/migrations/`, new `packages/db/scripts/check-drift.sh`, `packages/db/package.json`, root `package.json` (`db:migrate`, `db:generate`, `db:seed`, `db:drift`).
@@ -113,7 +113,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - Test: sign up a user on a freshly migrated test DB → `credits === 1000`.
 - **Depends on:** M0-03.
 
-### [x] M0-07 Secure API keys: CSPRNG, SHA-256 hash, prefix, show once
+### [x] M0-07 Secure API keys: CSPRNG, SHA-256 hash, prefix, show once — e564a89
 - Verified PostgreSQL 16 SHA-256 with fixture input; migration drift, 10,000-key uniqueness, hashed storage, reveal-once, soft-delete tests, and full CI pass.
 - **Goal:** keys are unguessable and never stored or returned in plaintext after creation.
 - **Files:** `packages/shared/src/keys.ts` (+ `keys.test.ts`), `apps/primary-backend/src/modules/apiKeys/{index,models,service}.ts`, `packages/db/prisma/schema.prisma` + migration, `apps/dashboard-frontend/src/pages/{ApiKeys,Dashboard}.tsx`.
@@ -128,7 +128,9 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - Integration test: after create, the DB has no column holding the plaintext; `GET /api-keys` JSON does not contain the created key string.
 - **Depends on:** M0-05, M0-06.
 
-### [ ] M0-08 Roles, remove the free onramp, sign-in rate limit, duplicate email 409
+### [x] M0-08 Roles, remove the free onramp, sign-in rate limit, duplicate email 409
+- Verified Bun 1.3.9 RedisClient.send against Redis 7 (atomic INCR/EXPIRE in Lua); existing built-in client selected over adding ioredis.
+- Acceptance grep clarification: the removed endpoint is tested as 404; the required legacy Prisma transaction accessor remains in the new grant service.
 - **Goal:** close the "mint unlimited credits" hole and brute-force exposure.
 - **Files:** `packages/db/prisma/schema.prisma` + migration (`Role` enum, `User.role`), `apps/primary-backend/src/middleware.ts` (`requireAdmin`), `apps/primary-backend/src/modules/payments/*` (replace onramp), new `apps/primary-backend/src/modules/credits/{index,models,service}.ts`, `apps/primary-backend/src/modules/auth/*`, `packages/shared/src/redis.ts`, new `packages/db/scripts/make-admin.ts`, `apps/dashboard-frontend/src/pages/Credits.tsx`.
 - **Notes:**

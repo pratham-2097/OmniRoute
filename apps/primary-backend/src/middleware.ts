@@ -24,6 +24,13 @@ export const authPlugin = new Elysia({ name: "auth-plugin" })
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user || decoded.tv !== user.tokenVersion)
       return status(401, { message: "Unauthorized" });
-    return { userId, role: "MEMBER" as const };
+    return { userId, role: user.role };
   });
 export const unauthorized = t.Object({ message: t.String() });
+
+export const requireAdmin = new Elysia({ name: "require-admin" })
+  .use(authPlugin)
+  .onBeforeHandle({ as: "scoped" }, ({ role, status }) => {
+    if (role !== "ADMIN") return status(403, { message: "Forbidden" });
+  })
+  .as("scoped");

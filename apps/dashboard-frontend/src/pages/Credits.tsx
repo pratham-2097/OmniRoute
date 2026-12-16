@@ -1,214 +1,95 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useElysiaClient } from "@/providers/Eden";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  Coins,
-  Plus,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  TrendingUp,
-} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function Credits() {
-  const elysiaClient = useElysiaClient();
+  const client = useElysiaClient();
   const queryClient = useQueryClient();
-
-  const apiKeysQuery = useQuery({
-    queryKey: ["api-keys"],
+  const profile = useQuery({
+    queryKey: ["auth", "me"],
     queryFn: async () => {
-      const response = await elysiaClient["api-keys"].get();
-      if (response.error) throw new Error("Failed to fetch API keys");
-      return response.data;
+      const result = await client.auth.me.get();
+      if (result.error) throw new Error("Unable to load balance");
+      return result.data;
     },
   });
-
-  const onrampMutation = useMutation({
-    mutationFn: async () => {
-      const response = await elysiaClient.payments.onramp.post();
-      if (response.error) {
-        const errValue = response.error.value as
-          | { message?: string }
-          | undefined;
-        throw new Error(errValue?.message || "Failed to add credits");
-      }
-      return response.data;
+  const grant = useMutation({
+    mutationFn: async (body: {
+      userId: number;
+      amount: number;
+      note: string;
+    }) => {
+      const result = await client.admin.credits.grant.post(body);
+      if (result.error) throw new Error("Unable to grant credits");
+      return result.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["api-keys"] });
-      queryClient.invalidateQueries({ queryKey: ["user-profile"] });
-    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["auth", "me"] }),
   });
-
-  const apiKeys = apiKeysQuery.data?.apiKeys ?? [];
-  // credits are returned by the onramp mutation; shown after top-up or fetched from profile endpoint once available
-  const credits = onrampMutation.data?.credits ?? null;
-
   return (
     <DashboardLayout>
       <div className="space-y-8">
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Credits</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Manage your account balance and add credits.
-          </p>
-        </div>
-
-        {/* Balance & usage */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {onrampMutation.isSuccess && onrampMutation.data && (
-            <Card className="sm:col-span-2 bg-emerald-500/5 border-emerald-500/20">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                    <Coins className="size-5 text-emerald-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-emerald-400">
-                      Current Balance
-                    </p>
-                    <p className="text-3xl font-bold tracking-tight">
-                      {onrampMutation.data.credits?.toLocaleString() ?? "—"}{" "}
-                      credits
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <Card className="bg-card/50 border-border/50">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                  Credits available
-                </span>
-                <TrendingUp className="size-4 text-muted-foreground/60" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold tracking-tight">
-                {credits !== null ? credits.toLocaleString() : "—"}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {credits !== null
-                  ? `across ${apiKeys.length} API key${apiKeys.length !== 1 ? "s" : ""}`
-                  : "Add credits below to see balance"}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card/50 border-border/50">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                  Per-Key Breakdown
-                </span>
-                <Coins className="size-4 text-muted-foreground/60" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              {apiKeysQuery.isLoading ? (
-                <Loader2 className="size-5 animate-spin text-muted-foreground" />
-              ) : apiKeys.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No API keys yet</p>
-              ) : (
-                <div className="space-y-2">
-                  {apiKeys.slice(0, 4).map((key) => (
-                    <div
-                      key={key.id}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span className="text-muted-foreground truncate mr-4">
-                        {key.name}
-                      </span>
-                      <span className="tabular-nums font-medium">
-                        {(key.creditsConsumed ?? 0).toLocaleString()}
-                      </span>
-                    </div>
-                  ))}
-                  {apiKeys.length > 4 && (
-                    <p className="text-xs text-muted-foreground">
-                      +{apiKeys.length - 4} more
-                    </p>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Add credits */}
+        <h1 className="text-2xl font-bold tracking-tight">Credits</h1>
         <Card className="bg-card/30 border-border/50">
           <CardHeader>
-            <CardTitle className="text-lg">Add Credits</CardTitle>
-            <CardDescription>
-              Top up your account with 1,000 credits per transaction.
-            </CardDescription>
+            <CardTitle>Account balance</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="flex items-center gap-3 rounded-lg border border-border/50 bg-card/50 px-4 py-3 flex-1">
-                <Coins className="size-5 text-muted-foreground" />
-                <div>
-                  <p className="text-sm font-medium">1,000 Credits</p>
-                  <p className="text-xs text-muted-foreground">
-                    Standard top-up
-                  </p>
-                </div>
-              </div>
-
-              <Button
-                size="lg"
-                className="h-12 px-6"
-                onClick={() => onrampMutation.mutate()}
-                disabled={onrampMutation.isPending}
-              >
-                {onrampMutation.isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    <Plus className="size-4" />
-                    Add credits
-                  </>
-                )}
-              </Button>
-            </div>
-
-            {onrampMutation.isSuccess && (
-              <div className="flex items-start gap-2.5 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3.5 py-3 mt-4">
-                <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
-                <span>
-                  1,000 credits added successfully! Your new balance:{" "}
-                  {onrampMutation.data?.credits?.toLocaleString() ?? "—"}{" "}
-                  credits.
-                </span>
-              </div>
-            )}
-
-            {onrampMutation.isError && (
-              <div className="flex items-start gap-2.5 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3.5 py-3 mt-4">
-                <AlertCircle className="size-4 shrink-0 mt-0.5" />
-                <span>
-                  {onrampMutation.error?.message ||
-                    "Failed to add credits. Please try again."}
-                </span>
-              </div>
-            )}
+            {profile.isPending
+              ? "Loading…"
+              : profile.isError
+                ? "Unable to load balance"
+                : `${profile.data?.credits.toLocaleString()} credits`}
           </CardContent>
         </Card>
+        {profile.data?.role === "ADMIN" && (
+          <Card className="bg-card/30 border-border/50">
+            <CardHeader>
+              <CardTitle>Grant credits</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form
+                className="space-y-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const data = new FormData(event.currentTarget);
+                  grant.mutate({
+                    userId: Number(data.get("userId")),
+                    amount: Number(data.get("amount")),
+                    note: String(data.get("note")),
+                  });
+                }}
+              >
+                <Label htmlFor="grant-user">User ID</Label>
+                <Input
+                  id="grant-user"
+                  name="userId"
+                  type="number"
+                  min="1"
+                  required
+                />
+                <Label htmlFor="grant-amount">Amount in credits</Label>
+                <Input
+                  id="grant-amount"
+                  name="amount"
+                  type="number"
+                  min="1"
+                  max="2147483647"
+                  required
+                />
+                <Label htmlFor="grant-note">Reason</Label>
+                <Input id="grant-note" name="note" required maxLength={500} />
+                <Button disabled={grant.isPending}>Grant credits</Button>
+                {grant.isSuccess && <p role="status">Credits granted.</p>}
+                {grant.isError && <p role="alert">{grant.error.message}</p>}
+              </form>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </DashboardLayout>
   );

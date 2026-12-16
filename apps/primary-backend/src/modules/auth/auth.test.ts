@@ -86,3 +86,37 @@ test("new signups receive the migrated 1000 credit default", async () => {
   const user = await prisma.user.findUniqueOrThrow({ where: { email } });
   expect(user.credits).toBe(1000);
 });
+
+test("duplicate signup returns 409", async () => {
+  const result = await app.handle(
+    new Request("http://example.com/auth/sign-up", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password: "fixture-password" }),
+    }),
+  );
+  expect(result.status).toBe(409);
+});
+test("eleventh failed signin is rate limited with retry-after", async () => {
+  const { createRedis, hashApiKey } = await import("shared");
+  const redis = createRedis(process.env.REDIS_URL!);
+  await redis.send("DEL", [`rl:signin:ip:${hashApiKey("unknown")}`]);
+  const unknownEmail = `rate-${crypto.randomUUID()}@example.com`;
+  for (let i = 0; i < 11; i++) {
+    const response = await app.handle(
+      new Request("http://example.com/auth/sign-in", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: unknownEmail, password: "wrong" }),
+      }),
+    );
+    expect(response.status).toBe(i === 10 ? 429 : 403);
+    if (i === 10)
+      expect(Number(response.headers.get("retry-after"))).toBeGreaterThan(0);
+  }
+  await redis.send("DEL", [
+    `rl:signin:ip:${hashApiKey("unknown")}`,
+    `rl:signin:email:${hashApiKey(unknownEmail)}`,
+  ]);
+  redis.close();
+});

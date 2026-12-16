@@ -8,6 +8,8 @@ M0-04: cookie/JWT expiry, signout, and revoked-token acceptance tests pass local
 
 M0-07: keys are generated with CSPRNG, SHA-256 hashed in storage, revealed once and soft-deleted; local tests cover these guarantees. Usage-history proof remains pending M1.
 
+M0-08: persisted roles, admin-only grants, signin limits and duplicate-email handling are covered by local tests. Production-grade claim remains pending the later milestones.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

@@ -495,3 +495,11 @@ Admin sessions expire after `JWT_TTL_SECONDS` (default 604800). Cookies default 
 For `bun run db:drift`, create a separate disposable PostgreSQL database and set `SHADOW_DATABASE_URL` to it. Prisma replays migrations there; never use the application or test database as the shadow.
 
 API keys use the `sk-omni-` prefix and are shown only when created. Copy the new key then; lists show only a display prefix. Existing keys retain their value through the hash migration, but cannot be retrieved again. Deletion preserves the database row.
+
+Members cannot mint credits. Promote an existing account with
+`bun run --cwd packages/db make-admin <email>` using the intended development
+`DATABASE_URL`. Admins see a grant form on Credits; grants update the balance and
+write a transaction together. Signin is limited by IP and hashed email via Redis
+(`SIGNIN_MAX_ATTEMPTS=10`, `SIGNIN_WINDOW_SECONDS=900` by default). A duplicate
+signup returns 409; exceeding the signin limit returns 429 with `retry-after`.
+Use a separate Redis logical database for tests (for example `/15` in `REDIS_URL`).

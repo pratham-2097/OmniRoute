@@ -9,7 +9,8 @@
     "test": "bun test --pass-with-no-tests",
     "check-types": "tsc --noEmit",
     "lint": "prettier --check .",
-    "db:drift": "sh scripts/check-drift.sh"
+    "db:drift": "sh scripts/check-drift.sh",
+    "make-admin": "bun run scripts/make-admin.ts"
   },
   "prisma": {
     "seed": "bun run prisma/seed.ts"

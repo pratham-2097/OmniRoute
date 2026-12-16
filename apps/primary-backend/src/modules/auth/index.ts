@@ -1,3 +1,4 @@
+import { Prisma } from "../../../../../packages/db/generated/prisma/client";
 import { Elysia } from "elysia";
 import { AuthModel } from "./models";
 import { AuthService } from "./service";
@@ -19,22 +20,38 @@ export const app = new Elysia({ prefix: "auth" })
           id: userId,
         };
       } catch (e) {
-        return status(400, {
-          message: "Error while signing up",
-        });
+        if (
+          e instanceof Prisma.PrismaClientKnownRequestError &&
+          e.code === "P2002"
+        )
+          return status(409, { message: "Email already registered" });
+        return status(500, { message: "Error while signing up" });
       }
     },
     {
       body: AuthModel.signupSchema,
       response: {
         200: AuthModel.signupResponseSchema,
-        400: AuthModel.signupFailedResponseSchema,
+        409: t.Object({ message: t.String() }),
+        500: AuthModel.signupFailedResponseSchema,
       },
     },
   )
   .post(
     "/sign-in",
-    async ({ jwt, body, status, cookie: { auth } }) => {
+    async ({ jwt, body, status, cookie: { auth }, server, request, set }) => {
+      try {
+        const retryAfter = await AuthService.signinLimit(
+          server?.requestIP(request)?.address ?? "unknown",
+          body.email,
+        );
+        if (retryAfter) {
+          set.headers["retry-after"] = String(retryAfter);
+          return status(429, { message: "Too many attempts" });
+        }
+      } catch {
+        return status(503, { message: "Sign-in temporarily unavailable" });
+      }
       const { correctCredentials, userId } = await AuthService.signin(
         body.email,
         body.password,
@@ -72,6 +89,8 @@ export const app = new Elysia({ prefix: "auth" })
       response: {
         200: AuthModel.signinResponseSchema,
         403: AuthModel.signinFailureSchema,
+        429: t.Object({ message: t.String() }),
+        503: t.Object({ message: t.String() }),
       },
     },
   )
@@ -101,7 +120,7 @@ export const app = new Elysia({ prefix: "auth" })
       return {
         id: user.id.toString(),
         email: user.email,
-        role: "MEMBER",
+        role: user.role,
         credits: user.credits,
       };
     },
