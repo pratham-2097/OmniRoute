@@ -144,10 +144,10 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - `grep -rn "onramp" apps/primary-backend/src` prints nothing.
 - **Depends on:** M0-04, M0-06.
 
-### [ ] M0-09 CI workflow
+### [x] M0-09 CI workflow — #1
 - Local implementation verified: YAML parse/format, frozen install, generated client, all migrations on a fresh isolated database, drift (no difference), and full CI (20 tasks) pass. actionlint is not installed.
 - Verified official action docs: oven-sh/setup-bun@v2 (https://github.com/oven-sh/setup-bun) and actions/checkout@v7 (https://github.com/actions/checkout).
-- BLOCKED: acceptance requires a green hosted PR run. No push or PR creation was performed per owner instructions; leave unchecked until Pratham pushes and the workflow succeeds.
+- Hosted acceptance passed: https://github.com/pratham-2097/OmniRoute/actions/runs/49903906167 (public ECR service-image mirrors avoid Docker Hub authentication failures).
 - **Goal:** every PR runs typecheck, lint, tests and the drift check against real Postgres + Redis.
 - **Files:** new `.github/workflows/ci.yml`.
 - **Notes:** jobs on `ubuntu-latest`; services `postgres:16` and `redis:7` with healthchecks; `oven-sh/setup-bun` with `bun-version: 1.3.9` [verify action major]; steps: `bun install --frozen-lockfile`, `bun run db:generate`, `prisma migrate deploy` on the test DB, `bun run db:drift`, `bun run ci`. Concurrency group per branch. No secrets needed.
