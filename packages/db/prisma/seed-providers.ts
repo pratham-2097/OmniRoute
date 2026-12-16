@@ -1,25 +1,51 @@
 import { prisma } from "../index";
-
-const providerRows = [
-  { id: 2, name: "Claude API", website: "https://claude.ai/" },
-  { id: 3, name: "OpenAI", website: "https://api.chat.com/" },
-  { id: 1, name: "Google API", website: "http://aistudio.google.com/" },
+const rows = [
+  {
+    name: "OpenAI",
+    slug: "openai",
+    kind: "OPENAI",
+    apiFormat: "OPENAI_CHAT",
+    baseUrl: "https://api.openai.com/v1",
+    website: "https://openai.com",
+  },
+  {
+    name: "Anthropic",
+    slug: "anthropic",
+    kind: "ANTHROPIC",
+    apiFormat: "ANTHROPIC_MESSAGES",
+    baseUrl: "https://api.anthropic.com",
+    website: "https://anthropic.com",
+  },
+  {
+    name: "Google Gemini",
+    slug: "gemini",
+    kind: "GEMINI",
+    apiFormat: "OPENAI_CHAT",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    website: "https://ai.google.dev",
+  },
+  {
+    name: "Mistral",
+    slug: "mistral",
+    kind: "MISTRAL",
+    apiFormat: "OPENAI_CHAT",
+    baseUrl: "https://api.mistral.ai/v1",
+    website: "https://mistral.ai",
+  },
+  {
+    name: "OpenRouter",
+    slug: "openrouter",
+    kind: "OPENROUTER",
+    apiFormat: "OPENAI_CHAT",
+    baseUrl: "https://openrouter.ai/api/v1",
+    website: "https://openrouter.ai",
+  },
 ] as const;
-
 export async function seedProviders() {
-  const createResult = await prisma.provider.createMany({
-    data: [...providerRows],
-    skipDuplicates: true,
-  });
-
-  await Promise.all(
-    providerRows.map((provider) =>
-      prisma.provider.update({
-        where: { id: provider.id },
-        data: { name: provider.name, website: provider.website },
-      }),
-    ),
-  );
-
-  return createResult;
+  for (const row of rows)
+    await prisma.provider.upsert({
+      where: { slug: row.slug },
+      create: row,
+      update: row,
+    });
 }

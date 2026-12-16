@@ -121,7 +121,7 @@ export const app = new Elysia({ prefix: "auth" })
         id: user.id.toString(),
         email: user.email,
         role: user.role,
-        credits: user.credits,
+        credits: user.credits.toString(),
       };
     },
     {
@@ -130,7 +130,7 @@ export const app = new Elysia({ prefix: "auth" })
           id: t.String(),
           email: t.String(),
           role: t.String(),
-          credits: t.Number(),
+          credits: t.String(),
         }),
         401: unauthorized,
       },

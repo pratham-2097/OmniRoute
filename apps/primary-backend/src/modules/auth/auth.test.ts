@@ -82,9 +82,14 @@ test("missing, expired and revoked tokens are rejected", async () => {
   ).toBe(401);
 });
 
-test("new signups receive the migrated 1000 credit default", async () => {
+test("new signups receive a matching integer signup ledger grant", async () => {
   const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-  expect(user.credits).toBe(1000);
+  expect(user.credits).toBe(0n);
+  const ledger = await prisma.creditLedger.aggregate({
+    where: { userId: user.id },
+    _sum: { amountMicros: true },
+  });
+  expect(ledger._sum.amountMicros).toBe(user.credits);
 });
 
 test("duplicate signup returns 409", async () => {

@@ -1,78 +1,95 @@
-import "dotenv/config";
 import { prisma } from "../index";
-
-const companyRows = [
-  { id: 1, name: "OpenAI", website: "https://openai.com" },
-  { id: 2, name: "Anthropic", website: "https://anthropic.com" },
-  { id: 3, name: "Google", website: "https://ai.google.dev" },
-] as const;
-
-const modelRows = [
+export const catalogModels = [
   {
-    id: 7,
-    companyId: 2,
-    name: "Anthropic: Claude 3.7 Sonnet",
-    slug: "anthropic/claude-3.7-sonnet",
-  },
-  {
-    id: 6,
-    companyId: 2,
-    name: "Anthropic: Claude Opus 4.6",
-    slug: "anthropic/claude-opus-4.6",
-  },
-  {
-    id: 5,
-    companyId: 3,
-    name: "Google: Gemini 2.5 Pro",
-    slug: "google/gemini-2.5-pro",
-  },
-  {
-    id: 4,
-    companyId: 3,
-    name: "Google: Gemini 3 Flash Preview",
-    slug: "google/gemini-3-flash-preview",
-  },
-  {
-    id: 3,
-    companyId: 1,
-    name: "OpenAI: GPT-5 Nano",
-    slug: "openai/gpt-5-nano",
-  },
-  {
-    id: 2,
-    companyId: 1,
-    name: "OpenAI: GPT-4o (2024-05-13)",
-    slug: "openai/gpt-4o-2024-05-13",
-  },
-  {
-    id: 1,
-    companyId: 1,
-    name: "OpenAI: GPT-3.5 Turbo",
+    company: "OpenAI",
+    website: "https://openai.com",
     slug: "openai/gpt-3.5-turbo",
+    upstreamModelId: "gpt-3.5-turbo",
+    enabled: false,
+    provider: "openai",
   },
-] as const;
-
-async function main() {
-  const companyResult = await prisma.company.createMany({
-    data: [...companyRows],
-    skipDuplicates: true,
-  });
-
-  const modelResult = await prisma.model.createMany({
-    data: [...modelRows],
-    skipDuplicates: true,
-  });
-
-  console.log(
-    `Seed complete. Inserted ${companyResult.count} company row(s), ${modelResult.count} model row(s).`,
-  );
+  {
+    company: "OpenAI",
+    website: "https://openai.com",
+    slug: "openai/gpt-4o-2024-05-13",
+    upstreamModelId: "gpt-4o-2024-05-13",
+    enabled: false,
+    provider: "openai",
+  },
+  {
+    company: "OpenAI",
+    website: "https://openai.com",
+    slug: "openai/gpt-5-nano",
+    upstreamModelId: "gpt-5-nano",
+    enabled: true,
+    provider: "openai",
+  },
+  {
+    company: "Google",
+    website: "https://ai.google.dev",
+    slug: "google/gemini-3-flash-preview",
+    upstreamModelId: "gemini-3-flash-preview",
+    enabled: true,
+    provider: "gemini",
+  },
+  {
+    company: "Google",
+    website: "https://ai.google.dev",
+    slug: "google/gemini-2.5-pro",
+    upstreamModelId: "gemini-2.5-pro",
+    enabled: false,
+    provider: "gemini",
+  },
+  {
+    company: "Anthropic",
+    website: "https://anthropic.com",
+    slug: "anthropic/claude-opus-4.6",
+    upstreamModelId: "claude-opus-4-6",
+    enabled: true,
+    provider: "anthropic",
+  },
+  {
+    company: "Anthropic",
+    website: "https://anthropic.com",
+    slug: "anthropic/claude-3.7-sonnet",
+    upstreamModelId: "claude-3-7-sonnet-20250219",
+    enabled: false,
+    provider: "anthropic",
+  },
+  {
+    company: "Mistral",
+    website: "https://mistral.ai",
+    slug: "mistral/mistral-small-2603",
+    upstreamModelId: "mistral-small-2603",
+    enabled: true,
+    provider: "mistral",
+  },
+];
+export async function seedModels() {
+  for (const model of catalogModels) {
+    let company = await prisma.company.findFirst({
+      where: { name: model.company },
+    });
+    if (!company)
+      company = await prisma.company.create({
+        data: { name: model.company, website: model.website },
+      });
+    await prisma.model.upsert({
+      where: { slug: model.slug },
+      create: {
+        name: model.upstreamModelId,
+        slug: model.slug,
+        aliases: [model.upstreamModelId],
+        companyId: company.id,
+      },
+      update: { aliases: [model.upstreamModelId] },
+    });
+  }
 }
-
-main()
-  .catch((error) => {
-    console.error("Failed to seed Model rows:", error);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
+if (import.meta.main) {
+  try {
+    await seedModels();
+  } finally {
     await prisma.$disconnect();
-  });
+  }
+}

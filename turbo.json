@@ -30,7 +30,11 @@
         "ADMIN_API_PORT",
         "GATEWAY_PORT",
         "DASHBOARD_PORT",
-        "BUN_PUBLIC_ADMIN_API_URL"
+        "BUN_PUBLIC_ADMIN_API_URL",
+        "SIGNUP_GRANT_MICROS",
+        "OMNIROUTE_MASTER_KEY",
+        "OMNIROUTE_MASTER_KEY_VERSION",
+        "OMNIROUTE_MASTER_KEY_PREVIOUS"
       ]
     },
     "test": {
@@ -46,7 +50,11 @@
         "JWT_TTL_SECONDS",
         "NODE_ENV",
         "SIGNIN_MAX_ATTEMPTS",
-        "SIGNIN_WINDOW_SECONDS"
+        "SIGNIN_WINDOW_SECONDS",
+        "SIGNUP_GRANT_MICROS",
+        "OMNIROUTE_MASTER_KEY",
+        "OMNIROUTE_MASTER_KEY_VERSION",
+        "OMNIROUTE_MASTER_KEY_PREVIOUS"
       ]
     }
   }

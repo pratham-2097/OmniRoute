@@ -12,7 +12,9 @@
     "db:generate": "bun run --cwd packages/db prisma generate",
     "db:migrate": "bun run --cwd packages/db prisma migrate dev",
     "db:seed": "bun run --cwd packages/db seed",
-    "db:drift": "bun run --cwd packages/db db:drift"
+    "db:drift": "bun run --cwd packages/db db:drift",
+    "providers:import-env": "bun run --cwd packages/db scripts/import-provider-keys.ts",
+    "keys:rotate": "bun run --cwd packages/db scripts/rotate-master-key.ts"
   },
   "devDependencies": {
     "prettier": "^3.7.4",

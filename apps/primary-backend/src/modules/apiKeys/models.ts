@@ -41,7 +41,7 @@ export namespace ApiKeyModel {
         id: t.String(),
         keyPrefix: t.String(),
         name: t.String(),
-        creditsConsumed: t.Number(),
+        creditsConsumed: t.String(),
         lastUsed: t.Nullable(t.Date()),
         disabled: t.Boolean(),
       }),

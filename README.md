@@ -505,3 +505,42 @@ signup returns 409; exceeding the signin limit returns 429 with `retry-after`.
 Use a separate Redis logical database for tests (for example `/15` in `REDIS_URL`).
 
 The CI workflow runs on pull requests and pushes to main with Bun 1.3.9, PostgreSQL, and Redis. It creates separate test/shadow databases, applies migrations, checks drift, and runs `bun run ci`; it needs no repository secrets.
+
+Catalog prices in `packages/db/prisma/pricing.json` are micro-dollars per million
+tokens, encoded as integer strings. They ship as zero placeholders matching
+`pricing.example.json`; fill them from official provider pricing before live use.
+Run `bun run db:seed` after editing. Zero is not a claim that upstream service is
+free. Retired GPT-3.5 Turbo, GPT-4o May 2024, and Claude 3.7 mappings are disabled;
+Gemini 2.5 Pro is disabled because Google documents automatic rerouting to another
+model. Existing catalog entries are retained for history. Public model-provider
+responses now expose `inputPriceMicrosPerMTok` and `outputPriceMicrosPerMTok` as
+strings.
+
+Billing amounts are now BigInt micro-dollars (one dollar = 1,000,000 micros).
+JSON balances, consumed totals, grants and ledger amounts are decimal strings.
+`GET /credits/ledger` is owner-scoped with cursor pagination. Migration M1-02
+resets legacy balances and consumed totals, whose units were undefined, to zero
+and inserts a zero GRANT for each existing user. New accounts receive
+`SIGNUP_GRANT_MICROS` (default zero) through the ledger. Admin grants also write
+the ledger atomically; the old grant transaction rows remain historical only.
+
+Provider credentials require `OMNIROUTE_MASTER_KEY`, the base64 encoding of 32
+random bytes; admin startup validates it. Admin-only `/admin/provider-credentials`
+GET/POST/DELETE endpoints show metadata and last-four characters, never the key.
+POST accepts `{providerId, label, secret, priority?}`. Provider API keys are stored
+only as AES-256-GCM ciphertext.
+
+After seeding, set provider key environment variables and run
+`bun run providers:import-env`; repeated imports update one `env-import` credential
+per provider. These variables are read only by the import script. For rotation,
+set the new `OMNIROUTE_MASTER_KEY`, increment `OMNIROUTE_MASTER_KEY_VERSION`, set
+`OMNIROUTE_MASTER_KEY_PREVIOUS` to the old key, then run `bun run keys:rotate`.
+The previous key is interpreted as version current minus one. Keep the old key
+until rotation succeeds; the script updates credentials in one transaction.
+
+The gateway skeleton runs with `bun run --cwd apps/api-backend dev` on
+`GATEWAY_PORT` (default 4000). `/healthz` is public; `/readyz` checks PostgreSQL.
+`/v1/models` requires an enabled, undeleted OmniRoute key via Bearer authorization
+or `x-api-key`, and lists models with an enabled provider mapping. Model `created`
+is zero because the catalog does not store release timestamps. The server idle
+timeout is 255 seconds. Chat proxying and request metering are not implemented yet.

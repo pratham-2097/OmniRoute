@@ -10,6 +10,14 @@ M0-07: keys are generated with CSPRNG, SHA-256 hashed in storage, revealed once 
 
 M0-08: persisted roles, admin-only grants, signin limits and duplicate-email handling are covered by local tests. Production-grade claim remains pending the later milestones.
 
+M1-01: five provider records and complete integer-price mappings are seeded and tested; routing and live provider calls remain pending.
+
+M1-02: balances/consumed totals use BigInt micros, JSON money is string encoded, and grants/signup balances reconcile with ledger entries in tests. Request metering remains pending M1-09.
+
+M1-03: AES-GCM tamper/rotation/IV tests and BigInt pricing-rounding/cache-price tests pass; billing on gateway requests is still pending.
+
+M1-04/M1-05: encrypted provider credential management/rotation and gateway hashed-key authentication, health/readiness and enabled-model listing pass locally. Proxying, token metering, usage logging and full parity remain pending.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

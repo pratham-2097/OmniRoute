@@ -1,6 +1,8 @@
+import { loadCryptoKeys } from "shared";
 import { env } from "./config";
 import { cors } from "@elysiajs/cors";
 
+loadCryptoKeys();
 const { app } = await import("./app");
 app
   .use(
