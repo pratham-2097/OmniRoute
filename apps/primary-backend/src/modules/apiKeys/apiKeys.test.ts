@@ -43,3 +43,54 @@ test("key updates enforce ownership and await the database write", async () => {
       .disabled,
   ).toBe(true);
 });
+
+test("full keys are revealed once, stored hashed, and soft-deleted", async () => {
+  const user = await prisma.user.create({
+    data: {
+      email: `reveal-${crypto.randomUUID()}@example.com`,
+      password: "fixture",
+    },
+  });
+  const token = await jwtPlugin.decorator.jwt.sign({
+    sub: String(user.id),
+    tv: 0,
+    exp: Math.floor(Date.now() / 1000) + 60,
+  });
+  const headers = {
+    "content-type": "application/json",
+    cookie: `auth=${token}`,
+  };
+  const created = await app.handle(
+    new Request("http://example.com/api-keys/", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ name: "fixture" }),
+    }),
+  );
+  expect(created.status).toBe(200);
+  const body = await created.json();
+  const row = await prisma.apiKey.findUniqueOrThrow({
+    where: { id: Number(body.id) },
+  });
+  expect(Object.hasOwn(row, "apiKey")).toBe(false);
+  expect(row.keyHash).toMatch(/^[a-f0-9]{64}$/);
+  const listed = await app.handle(
+    new Request("http://example.com/api-keys/", { headers }),
+  );
+  expect(await listed.text()).not.toContain(body.apiKey);
+  expect(
+    (
+      await app.handle(
+        new Request(`http://example.com/api-keys/${body.id}`, {
+          method: "DELETE",
+          headers,
+        }),
+      )
+    ).status,
+  ).toBe(200);
+  const deleted = await prisma.apiKey.findUniqueOrThrow({
+    where: { id: Number(body.id) },
+  });
+  expect(deleted.deleted).toBe(true);
+  expect(deleted.deletedAt).not.toBeNull();
+});

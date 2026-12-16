@@ -493,3 +493,5 @@ even when credentials or query parameters differ. Generate Prisma before running
 Admin sessions expire after `JWT_TTL_SECONDS` (default 604800). Cookies default to Secure; set `COOKIE_SECURE=false` only for local HTTP development. Signout clears the cookie; protected dashboard pages check `/auth/me`. Test commands require the separate `DATABASE_URL_TEST`; Turborepo passes this configuration explicitly.
 
 For `bun run db:drift`, create a separate disposable PostgreSQL database and set `SHADOW_DATABASE_URL` to it. Prisma replays migrations there; never use the application or test database as the shadow.
+
+API keys use the `sk-omni-` prefix and are shown only when created. Copy the new key then; lists show only a display prefix. Existing keys retain their value through the hash migration, but cannot be retrieved again. Deletion preserves the database row.

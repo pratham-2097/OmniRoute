@@ -39,7 +39,7 @@ export namespace ApiKeyModel {
     apiKeys: t.Array(
       t.Object({
         id: t.String(),
-        apiKey: t.String(),
+        keyPrefix: t.String(),
         name: t.String(),
         creditsConsumed: t.Number(),
         lastUsed: t.Nullable(t.Date()),

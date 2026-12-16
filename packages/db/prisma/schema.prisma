@@ -28,7 +28,9 @@ model ApiKey {
   id            Int            @id @default(autoincrement())
   userId        Int
   name          String
-  apiKey        String         @unique
+  keyPrefix String
+  keyHash String @unique
+  deletedAt DateTime?
   disabled      Boolean        @default(false)
   deleted         Boolean        @default(false)
   lastUsed      DateTime?   

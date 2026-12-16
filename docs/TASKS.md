@@ -113,7 +113,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - Test: sign up a user on a freshly migrated test DB → `credits === 1000`.
 - **Depends on:** M0-03.
 
-### [ ] M0-07 Secure API keys: CSPRNG, SHA-256 hash, prefix, show once
+### [x] M0-07 Secure API keys: CSPRNG, SHA-256 hash, prefix, show once
+- Verified PostgreSQL 16 SHA-256 with fixture input; migration drift, 10,000-key uniqueness, hashed storage, reveal-once, soft-delete tests, and full CI pass.
 - **Goal:** keys are unguessable and never stored or returned in plaintext after creation.
 - **Files:** `packages/shared/src/keys.ts` (+ `keys.test.ts`), `apps/primary-backend/src/modules/apiKeys/{index,models,service}.ts`, `packages/db/prisma/schema.prisma` + migration, `apps/dashboard-frontend/src/pages/{ApiKeys,Dashboard}.tsx`.
 - **Notes:**

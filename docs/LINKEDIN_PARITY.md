@@ -6,6 +6,8 @@ Status column: `todo` → `done (<PR>)` when the proof passes in CI.
 
 M0-04: cookie/JWT expiry, signout, and revoked-token acceptance tests pass locally; parity remains pending full CI/protocol proof.
 
+M0-07: keys are generated with CSPRNG, SHA-256 hashed in storage, revealed once and soft-deleted; local tests cover these guarantees. Usage-history proof remains pending M1.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

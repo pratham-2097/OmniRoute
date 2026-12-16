@@ -207,7 +207,7 @@ export function Dashboard() {
                     >
                       <td className="px-4 py-3 font-medium">{key.name}</td>
                       <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                        {key.apiKey.slice(0, 12)}...{key.apiKey.slice(-4)}
+                        {key.keyPrefix}••••
                       </td>
                       <td className="px-4 py-3">
                         <span

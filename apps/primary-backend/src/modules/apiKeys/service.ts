@@ -1,19 +1,8 @@
 import { prisma } from "db";
 
-const API_KEY_LENGTH = 20;
-const ALPHABET_SET =
-  "zxcvbnmasdfghjklqwertyuiopZXCVBNMASDFGHJKLQWERTYUIOP1234567890";
+import { generateApiKey, hashApiKey } from "shared";
 
 export abstract class ApiKeyService {
-  static createRandomApiKey() {
-    let suffixKey = "";
-    for (let i = 0; i < API_KEY_LENGTH; i++) {
-      suffixKey +=
-        ALPHABET_SET[Math.floor(Math.random() * ALPHABET_SET.length)];
-    }
-    return `sk-or-v1-${suffixKey}`;
-  }
-
   static async createApiKey(
     name: string,
     userId: number,
@@ -21,11 +10,12 @@ export abstract class ApiKeyService {
     id: string;
     apiKey: string;
   }> {
-    const apiKey = ApiKeyService.createRandomApiKey();
+    const apiKey = generateApiKey();
     const apiKeyDb = await prisma.apiKey.create({
       data: {
         name,
-        apiKey,
+        keyPrefix: apiKey.slice(0, 12),
+        keyHash: hashApiKey(apiKey),
         userId,
       },
     });
@@ -46,7 +36,7 @@ export abstract class ApiKeyService {
 
     return apiKeys.map((apiKey) => ({
       id: apiKey.id.toString(),
-      apiKey: apiKey.apiKey,
+      keyPrefix: apiKey.keyPrefix,
       name: apiKey.name,
       creditsConsumed: apiKey.creditsConsumed,
       lastUsed: apiKey.lastUsed,
@@ -78,6 +68,7 @@ export abstract class ApiKeyService {
       },
       data: {
         deleted: true,
+        deletedAt: new Date(),
       },
     });
   }
