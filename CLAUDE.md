@@ -78,3 +78,6 @@ Key schema relationships:
 `.env` in `packages/db/` is only for Prisma CLI commands. Apps that connect to the DB at runtime need their own `.env` with `DATABASE_URL`.
 
 Please NEVER CO-AUTHOR claude in any github commits
+
+## Build rules
+See AGENTS.md (canonical rules for Codex and Claude Code) and docs/TASKS.md.

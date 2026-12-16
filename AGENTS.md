@@ -1,0 +1,164 @@
+# AGENTS.md
+
+Instructions for coding agents (OpenAI Codex first) working in this repo. Read this file fully before every task. It is a map; details live in `docs/SPEC.md` and `docs/TASKS.md`.
+
+## 1. What this project is
+
+OmniRoute (working name, rename undecided) is a self-hosted LLM gateway for coding agents.
+- One API key and one endpoint in front of OpenAI, Anthropic, Google Gemini, Mistral, OpenRouter and OpenAI-compatible servers.
+- Integer micro-dollar credit metering, encrypted provider keys, request logging.
+- On top: Run Ledger (per-run budgets + kill switch), Model Ladder (rule-based and manual model switching), Agent Guard (secret/PII scanning + tool-call policy), Replay & Compare (single-step).
+- First users: Pratham's own Claude Code, Codex and pi sessions.
+
+Goal of milestone M1: every claim in `docs/LINKEDIN_PARITY.md` is true and has a passing test. Do not add features beyond the current task.
+
+## 2. Repo map
+
+```
+apps/
+  api-backend/          DATA PLANE (Elysia on Bun, port 4000): /v1/chat/completions, /v1/messages,
+                        /v1/messages/count_tokens, /v1/responses, /v1/models, hooks, /internal/replay
+  primary-backend/      CONTROL PLANE / admin API (Elysia, port 3000). Package name "app"; exports `type App`
+                        for Eden. Modules in src/modules/<domain>/{index,models,service}.ts
+  dashboard-frontend/   React 19 SPA, Bun HTML bundler (no Vite), Eden treaty, TanStack Query,
+                        Tailwind 4, shadcn/ui (src/components/ui), alias @/* -> src/*  (port 3001)
+  worker/               Redis Stream consumer, recording purge, orphan-reserve sweeper, ClickHouse sink
+  mcp-server/           stdio MCP server with the request_upgrade tool (TypeScript)
+  cli/                  Go CLI + Bubble Tea TUI, binary "omniroute"
+packages/
+  db/                   Prisma 7 schema, migrations, seeds, client (import { prisma } from "db")
+  shared/               env loading, crypto (AES-256-GCM), API key hashing, pricing math, error shapes, logger
+  testkit/              mock upstream server, fixtures, DB reset helpers for tests
+  python-sdk/           Python admin client, replay batches, model report
+  ui/, eslint-config/, typescript-config/   create-turbo leftovers; do not edit unless a task says so
+conformance/            protocol conformance fixtures + runner
+bench/                  k6 scripts and published results
+deploy/                 Dockerfiles, dev compose, ClickHouse DDL
+docs/                   SPEC.md (how), TASKS.md (what, in order), CODEX_PROMPTS.md, LINKEDIN_PARITY.md, clients/
+```
+
+Some of these folders do not exist yet; the task that creates them says so.
+
+## 3. Commands
+
+Toolchain: Bun 1.3.9 only. Never use node, npm, npx, pnpm, yarn, vite or jest. Use `bun`, `bunx`, `bun test`.
+
+```bash
+bun install --frozen-lockfile                          # install (commit bun.lock when deps change)
+docker compose -f deploy/docker-compose.dev.yml up -d  # Postgres + Redis for dev and tests
+bun run db:generate                                    # prisma generate
+bun run db:migrate                                     # prisma migrate dev (creates + applies migrations)
+bun run db:seed                                        # seed catalog (prices from packages/db/prisma/pricing.json)
+bun run db:drift                                       # fails if migrations and schema.prisma differ
+bun run dev                                            # all apps via Turborepo
+bun run --cwd apps/api-backend dev                     # one app
+bun run test                                           # all tests (turbo run test)
+bun test path/to/file.test.ts                          # one test file
+bun run check-types                                    # tsc --noEmit everywhere
+bun run lint                                           # prettier --check (and go vet for apps/cli)
+bun run format                                         # prettier --write
+bun run ci                                             # check-types + lint + test (what CI runs)
+bun run conformance                                    # protocol conformance suite (from M3)
+cd apps/cli && go vet ./... && go test ./...           # Go CLI/TUI (from M4)
+cd packages/python-sdk && python -m pytest             # Python SDK (from M7)
+docker compose up -d --build                           # full stack (from M2-06)
+```
+
+If Go or Python is not installed locally, run `bun run test --filter='!cli' --filter='!python-sdk'` and say so in the PR.
+Tests that need a database use `DATABASE_URL_TEST` and refuse to run against `DATABASE_URL`.
+
+## 4. Coding conventions (follow the existing code)
+
+Backend (Elysia):
+- One folder per domain: `src/modules/<domain>/index.ts` (routes), `models.ts` (TypeBox schemas), `service.ts` (logic).
+- Routes: `export const app = new Elysia({ prefix: "<domain>" })`, registered in `src/app.ts` with `.use(app)`.
+- Every route declares `body` and per-status `response` schemas; return typed errors with `status(code, {...})`.
+- Schemas: `export namespace <Domain>Model { export const x = t.Object({...}); export type x = typeof x.static }`. Use Elysia `t` (TypeBox). No Zod in apps, except where an external SDK requires it (MCP server).
+- Services: `export abstract class <Domain>Service { static async method() {} }`; DB access only through `prisma` from `"db"`; no raw SQL except where SPEC asks for it (advisory locks, `TRUNCATE` in tests).
+- IDs: existing tables use `Int` and return `id.toString()`; new tables use UUID strings.
+- Money: `bigint` micro-dollars everywhere; JSON carries money as strings; prices are micro-dollars per million tokens. Never use floating point for money. Use `costMicros()` from `shared`.
+- Status codes: 400 validation, 401 auth, 402 credits, 403 forbidden/guard, 404 not found, 409 conflict, 429 rate/budget, 5xx upstream/gateway. Never 411.
+- Auth in the admin API: the shared plugin in `apps/primary-backend/src/middleware.ts`. Do not copy JWT resolvers into modules.
+- Gateway logic outside HTTP lives in `apps/api-backend/src/<area>/` (providers, translate, stream, routing, metering, ledger, ladder, guard, replay, protocol) with tests next to the code (`*.test.ts`).
+- Config comes from `loadEnv()` in `packages/shared/src/env.ts`. No hardcoded hosts, ports or `localhost` in app code.
+- Logging through `shared/log.ts` (JSON). Never log request bodies, API keys, provider keys or secrets.
+
+Frontend:
+- Pages in `src/pages/*.tsx`; data via `useElysiaClient()` from `src/providers/Eden.tsx` plus React Query (`useQuery`/`useMutation`, invalidate on success).
+- UI from shadcn components in `src/components/ui`; Tailwind 4 utility classes; keep the existing visual style.
+- Never store tokens in `localStorage`/`sessionStorage`. Auth is the httpOnly cookie only.
+
+General:
+- TypeScript `strict`; no `any` unless commented why; no `// @ts-ignore`.
+- Prettier formatting; small functions; no dead code or commented-out code.
+- Pin exact dependency versions for apps; never `"latest"`. Add a dependency only when the task needs it, and name it in the PR.
+- Go: standard layout `cmd/` + `internal/`, `go vet` clean, table-driven tests.
+- Python: `src/` layout, type hints, pytest.
+
+## 5. Protocol rules (non-negotiable)
+
+These come from Anthropic's Claude Code gateway docs. Breaking them breaks real users silently.
+
+1. Never rewrite, redact, reorder or re-serialize the request body of Anthropic traffic (`/v1/messages` to an Anthropic upstream, and anything from Claude Code). Forward the exact bytes received. Parse a copy only to read fields.
+2. Forward `anthropic-beta` and `anthropic-version` verbatim. Keep `cache_control` (guaranteed by rule 1).
+3. Only the auth header may be swapped for the upstream credential. Strip hop-by-hop headers; send `accept-encoding: identity` upstream.
+4. Pass provider errors through unchanged: status, body, `retry-after`, `request-id`, `anthropic-ratelimit-*`.
+5. Stream upstream SSE bytes to the client unchanged; inspect a `tee()` copy. Fallback/retry only before the first byte reaches the client.
+6. Claude Code is routed only to Claude models on Anthropic upstreams. Never to another vendor.
+7. Hint headers (`x-claude-code-request-class`, `-agent-type`, `-compaction`, `-context-compacted`, `-prev-tool-durations`, `-prompt-id`) only exist when `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1`. Code must work without them. `x-claude-code-session-id` is always sent; `x-claude-code-agent-id` / `-parent-agent-id` for subagents.
+8. To stop Claude Code: HTTP 429 with `retry-after` greater than 60 seconds.
+9. To block a Claude Code tool call: the HTTP `PreToolUse` hook returns `permissionDecision: "deny"` with a reason. Never edit a response stream.
+10. The Model Ladder never changes the model of an Anthropic request. For Claude Code it is advisory in the gateway plus launch-time model mapping in `omniroute claude`.
+11. OpenAI-format bodies from non-Claude clients may be rebuilt (translation, Ladder model substitution, `stream_options.include_usage`).
+12. Codex connects with `wire_api = "responses"` to `/v1/responses`. Whether Codex still accepts `wire_api = "chat"` is unverified; do not depend on it.
+13. No subscription pooling: OmniRoute does not proxy Claude Pro/Max or ChatGPT plan OAuth traffic.
+
+Conformance tests in `conformance/` encode these rules. A change that makes them fail is wrong, not the test.
+
+## 6. Security rules
+
+- Secrets only via environment variables. Never commit `.env`, keys, tokens or real customer data. `.env.example` lists names with empty values.
+- Provider keys are stored only as AES-256-GCM ciphertext (`ProviderCredential`), key from `OMNIROUTE_MASTER_KEY`. Decrypted values stay in memory and are never logged or returned.
+- OmniRoute API keys: CSPRNG, stored as SHA-256 hash + display prefix, shown once.
+- JWT with `exp`; cookie `httpOnly`, `secure`, `sameSite=lax`.
+- Recording of request/response bodies is opt-in per key, encrypted, redacted, and deleted at its TTL. Default off.
+- Agent Guard redacts stored copies only. In-flight redaction only on `/v1/chat/completions` for SDK clients with the key flag on.
+- Budgets fail closed (Redis down → 503). Logging and analytics fail open.
+- Test fixtures contain only fake secrets. The conformance recorder scrubs auth headers and detected secrets and refuses to run in production.
+- Stripe test mode only; refuse `sk_live_` keys.
+- Do not disable TLS verification, weaken auth, or add network calls to services not named in the task.
+- Prices and model IDs come from official provider docs, filled in by Pratham. Never invent prices, benchmark numbers or library APIs.
+
+## 7. Unverified items
+
+SPEC and TASKS mark some facts **[verify]** (library APIs, client config keys, header names). Before implementing one:
+1. Check the official docs or the installed package's types, or a recorded fixture.
+2. If confirmed, implement and note the source in the PR description.
+3. If not confirmed, stop, add `VERIFY-FAILED: <what you found>` under the task in `docs/TASKS.md`, and report it. Do not guess.
+
+## 8. Definition of done (every task)
+
+- [ ] Only the task's scope was changed; files outside its list are touched only when required, and the PR says why.
+- [ ] Every acceptance command in the task passes locally; paste the commands and their results in the PR.
+- [ ] `bun run ci` passes (plus Go/Python checks when those folders changed).
+- [ ] New logic has tests next to it; bug fixes have a test that failed before the fix.
+- [ ] Schema changes have a committed migration and `bun run db:drift` passes.
+- [ ] No secrets, no `console.log` debugging, no `TODO` without a task ID.
+- [ ] Protocol rules (section 5) and conformance tests still pass.
+- [ ] Docs updated when behaviour, env vars or commands changed (`docs/SPEC.md` env table, README, `.env.example`).
+- [ ] `docs/TASKS.md` checkbox ticked with the PR number or short SHA.
+- [ ] If the task touches a LinkedIn claim, `docs/LINKEDIN_PARITY.md` updated.
+
+## 9. Picking and finishing tasks
+
+1. Open `docs/TASKS.md`. Take the first task with `[ ]` whose dependencies are all `[x]`. Skip tasks marked (optional) or (stretch) unless asked.
+2. Create branch `task/<ID>-<slug>` (for example `task/M1-06-openai-adapter`).
+3. Read the task, then the SPEC sections it references, then the files it lists.
+4. Implement in small commits. Commit subject: `<type>(<scope>): <ID> <summary>`, for example `feat(gateway): M1-06 openai-compatible adapter`. Types: feat, fix, refactor, test, docs, chore, ci.
+5. Run the acceptance commands and `bun run ci`.
+6. Tick the box: `### [x] M1-06 ... — #42` (or short SHA). Add follow-ups you discovered as notes under the task, not as new code.
+7. Open a PR titled `<ID>: <title>` with: summary, files changed, acceptance results, verify notes, screenshots for UI tasks.
+
+If blocked: leave `[ ]`, add `BLOCKED: <reason>` under the task, and stop. Never mark a task done with failing acceptance checks.
+
+Commits and PRs: never add AI co-author trailers (`Co-authored-by:` for Codex, Claude or any assistant). This rule comes from the repo owner and is also in CLAUDE.md.
