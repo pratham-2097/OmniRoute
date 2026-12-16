@@ -8,7 +8,11 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
     "test": "turbo run test",
-    "ci": "turbo run check-types lint test"
+    "ci": "turbo run check-types lint test",
+    "db:generate": "bun run --cwd packages/db prisma generate",
+    "db:migrate": "bun run --cwd packages/db prisma migrate dev",
+    "db:seed": "bun run --cwd packages/db seed",
+    "db:drift": "bun run --cwd packages/db db:drift"
   },
   "devDependencies": {
     "prettier": "^3.7.4",

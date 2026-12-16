@@ -3,12 +3,13 @@
   "module": "index.ts",
   "type": "module",
   "scripts": {
-    "seed": "npx prisma db seed",
+    "seed": "bun run prisma db seed",
     "seed:db": "bun run prisma/seed.ts",
     "seed:models": "bun run prisma/seed-models.ts",
     "test": "bun test --pass-with-no-tests",
     "check-types": "tsc --noEmit",
-    "lint": "prettier --check ."
+    "lint": "prettier --check .",
+    "db:drift": "sh scripts/check-drift.sh"
   },
   "prisma": {
     "seed": "bun run prisma/seed.ts"

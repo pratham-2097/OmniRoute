@@ -100,7 +100,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - `bun run check-types` passes (frontend uses the renamed field through Eden types).
 - **Depends on:** M0-04.
 
-### [ ] M0-06 Migration drift fix, timestamps, indexes, drift check
+### [x] M0-06 Migration drift fix, timestamps, indexes, drift check
+- Verified against installed Prisma 7.4 CLI: --from-migrations, --to-schema, --exit-code, and config datasource.shadowDatabaseUrl. Drift: no difference; migrated signup default test and full CI pass.
 - **Goal:** a fresh `migrate deploy` matches `schema.prisma`; core tables get timestamps and indexes.
 - **Files:** `packages/db/prisma/schema.prisma`, new migration under `packages/db/prisma/migrations/`, new `packages/db/scripts/check-drift.sh`, `packages/db/package.json`, root `package.json` (`db:migrate`, `db:generate`, `db:seed`, `db:drift`).
 - **Notes:**

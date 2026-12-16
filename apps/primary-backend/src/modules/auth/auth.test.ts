@@ -81,3 +81,8 @@ test("missing, expired and revoked tokens are rejected", async () => {
     ).status,
   ).toBe(401);
 });
+
+test("new signups receive the migrated 1000 credit default", async () => {
+  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+  expect(user.credits).toBe(1000);
+});
