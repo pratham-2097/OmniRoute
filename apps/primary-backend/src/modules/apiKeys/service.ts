@@ -38,7 +38,7 @@ export abstract class ApiKeyService {
       id: apiKey.id.toString(),
       keyPrefix: apiKey.keyPrefix,
       name: apiKey.name,
-      creditsConsumed: apiKey.creditsConsumed,
+      creditsConsumed: apiKey.creditsConsumed.toString(),
       lastUsed: apiKey.lastUsed,
       disabled: apiKey.disabled,
     }));

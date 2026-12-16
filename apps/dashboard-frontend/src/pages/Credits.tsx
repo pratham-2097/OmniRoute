@@ -1,3 +1,4 @@
+import { formatUsd } from "shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useElysiaClient } from "@/providers/Eden";
 import { DashboardLayout } from "@/components/DashboardLayout";
@@ -20,7 +21,7 @@ export function Credits() {
   const grant = useMutation({
     mutationFn: async (body: {
       userId: number;
-      amount: number;
+      amount: string;
       note: string;
     }) => {
       const result = await client.admin.credits.grant.post(body);
@@ -43,7 +44,7 @@ export function Credits() {
               ? "Loading…"
               : profile.isError
                 ? "Unable to load balance"
-                : `${profile.data?.credits.toLocaleString()} credits`}
+                : formatUsd(BigInt(profile.data?.credits ?? "0"))}
           </CardContent>
         </Card>
         {profile.data?.role === "ADMIN" && (
@@ -59,7 +60,7 @@ export function Credits() {
                   const data = new FormData(event.currentTarget);
                   grant.mutate({
                     userId: Number(data.get("userId")),
-                    amount: Number(data.get("amount")),
+                    amount: String(data.get("amount")),
                     note: String(data.get("note")),
                   });
                 }}
@@ -72,13 +73,13 @@ export function Credits() {
                   min="1"
                   required
                 />
-                <Label htmlFor="grant-amount">Amount in credits</Label>
+                <Label htmlFor="grant-amount">Amount in micro-dollars</Label>
                 <Input
                   id="grant-amount"
                   name="amount"
                   type="number"
                   min="1"
-                  max="2147483647"
+                  max="999999999999999999"
                   required
                 />
                 <Label htmlFor="grant-note">Reason</Label>

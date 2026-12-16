@@ -1,5 +1,6 @@
+import { t } from "elysia";
 import { Elysia } from "elysia";
-import { requireAdmin } from "../../middleware";
+import { authPlugin, requireAdmin } from "../../middleware";
 import { CreditsModel } from "./models";
 import { CreditsService } from "./service";
 import { Prisma } from "../../../../../packages/db/generated/prisma/client";
@@ -10,7 +11,11 @@ export const app = new Elysia({ prefix: "admin/credits" })
     async ({ body, status }) => {
       try {
         return {
-          credits: await CreditsService.grant(body.userId, body.amount),
+          credits: await CreditsService.grant(
+            body.userId,
+            BigInt(body.amount),
+            body.note,
+          ),
         };
       } catch (error) {
         if (
@@ -30,5 +35,16 @@ export const app = new Elysia({ prefix: "admin/credits" })
         404: CreditsModel.error,
         500: CreditsModel.error,
       },
+    },
+  );
+
+export const ledgerApp = new Elysia({ prefix: "credits" })
+  .use(authPlugin)
+  .get(
+    "/ledger",
+    ({ userId, query }) => CreditsService.ledger(userId, query.cursor),
+    {
+      query: t.Object({ cursor: t.Optional(t.String({ format: "uuid" })) }),
+      response: { 200: CreditsModel.ledger, 401: CreditsModel.error },
     },
   );

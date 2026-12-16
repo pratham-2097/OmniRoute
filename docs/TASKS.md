@@ -171,7 +171,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run db:migrate && bun run db:seed` on an empty DB succeeds; test asserts 5 providers, Mistral present, every mapping has `upstreamModelId` and non-null prices; `bun run db:drift` exits 0.
 - **Depends on:** M0-09.
 
-### [ ] M1-02 Billing and logging schema: micro-dollar credits, ledger, Conversation reshape
+### [x] M1-02 Billing and logging schema: micro-dollar credits, ledger, Conversation reshape
+- Uses the documented default: reset undefined-unit legacy balances/consumed totals to zero; record zero migration grants. New signup grants use SIGNUP_GRANT_MICROS. Conversation reshape assumes the previously unused table, as specified.
 - **Goal:** integer micro-dollar money everywhere and a request log that can hold cost and tokens.
 - **Files:** `packages/db/prisma/schema.prisma` + migration, `apps/primary-backend/src/modules/{auth,credits,apiKeys}/*`, `apps/dashboard-frontend/src/pages/{Credits,Dashboard,ApiKeys}.tsx`, `packages/shared/src/money.ts` (+ test).
 - **Notes:**

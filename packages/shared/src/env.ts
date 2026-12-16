@@ -26,6 +26,11 @@ export const adminEnvSchema = Type.Object({
   JWT_SECRET: Type.String({ minLength: 32 }),
   CORS_ORIGINS: Type.String({ minLength: 1 }),
   ADMIN_API_PORT: port(3000),
+  SIGNUP_GRANT_MICROS: Type.String({
+    pattern: "^[0-9]+$",
+    maxLength: 19,
+    default: "0",
+  }),
   SIGNIN_MAX_ATTEMPTS: Type.Integer({ minimum: 1, default: 10 }),
   SIGNIN_WINDOW_SECONDS: Type.Integer({ minimum: 1, default: 900 }),
   JWT_TTL_SECONDS: Type.Integer({ minimum: 1, default: 604800 }),

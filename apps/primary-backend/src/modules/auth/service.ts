@@ -20,11 +20,22 @@ export abstract class AuthService {
     return Number(result[0]) === 1 ? Math.max(1, Number(result[1])) : 0;
   }
   static async signup(email: string, password: string): Promise<string> {
-    const user = await prisma.user.create({
-      data: {
-        email,
-        password: await Bun.password.hash(password),
-      },
+    const passwordHash = await Bun.password.hash(password);
+    const grant = BigInt(env.SIGNUP_GRANT_MICROS);
+    const user = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: { email, password: passwordHash, credits: grant },
+      });
+      await tx.creditLedger.create({
+        data: {
+          userId: user.id,
+          type: "GRANT",
+          amountMicros: grant,
+          balanceAfter: grant,
+          note: "Signup grant",
+        },
+      });
+      return user;
     });
 
     return user.id.toString();

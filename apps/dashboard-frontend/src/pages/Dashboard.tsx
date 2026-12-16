@@ -1,3 +1,4 @@
+import { formatUsd } from "shared";
 import { useQuery } from "@tanstack/react-query";
 import { useElysiaClient } from "@/providers/Eden";
 import { DashboardLayout } from "@/components/DashboardLayout";
@@ -38,8 +39,8 @@ export function Dashboard() {
   const apiKeys = apiKeysQuery.data?.apiKeys ?? [];
   const activeKeys = apiKeys.filter((k) => !k.disabled);
   const totalCreditsUsed = apiKeys.reduce(
-    (sum, k) => sum + (k.creditsConsumed ?? 0),
-    0,
+    (sum, k) => sum + BigInt(k.creditsConsumed ?? "0"),
+    0n,
   );
   const modelCount = modelsQuery.data?.models?.length ?? 0;
   const isLoading = apiKeysQuery.isLoading;
@@ -93,7 +94,7 @@ export function Dashboard() {
               </CardHeader>
               <CardContent>
                 <p className="text-3xl font-bold tracking-tight">
-                  {totalCreditsUsed.toLocaleString()}
+                  {formatUsd(totalCreditsUsed)}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   across all keys
@@ -228,7 +229,7 @@ export function Dashboard() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">
-                        {(key.creditsConsumed ?? 0).toLocaleString()}
+                        {formatUsd(BigInt(key.creditsConsumed ?? "0"))}
                       </td>
                     </tr>
                   ))}

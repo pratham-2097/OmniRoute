@@ -1,3 +1,4 @@
+import { formatUsd } from "shared";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useElysiaClient } from "@/providers/Eden";
@@ -281,7 +282,7 @@ export function ApiKeys() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">
-                        {(key.creditsConsumed ?? 0).toLocaleString()}
+                        {formatUsd(BigInt(key.creditsConsumed ?? "0"))}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">

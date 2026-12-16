@@ -12,6 +12,8 @@ M0-08: persisted roles, admin-only grants, signin limits and duplicate-email han
 
 M1-01: five provider records and complete integer-price mappings are seeded and tested; routing and live provider calls remain pending.
 
+M1-02: balances/consumed totals use BigInt micros, JSON money is string encoded, and grants/signup balances reconcile with ledger entries in tests. Request metering remains pending M1-09.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

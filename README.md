@@ -515,3 +515,11 @@ Gemini 2.5 Pro is disabled because Google documents automatic rerouting to anoth
 model. Existing catalog entries are retained for history. Public model-provider
 responses now expose `inputPriceMicrosPerMTok` and `outputPriceMicrosPerMTok` as
 strings.
+
+Billing amounts are now BigInt micro-dollars (one dollar = 1,000,000 micros).
+JSON balances, consumed totals, grants and ledger amounts are decimal strings.
+`GET /credits/ledger` is owner-scoped with cursor pagination. Migration M1-02
+resets legacy balances and consumed totals, whose units were undefined, to zero
+and inserts a zero GRANT for each existing user. New accounts receive
+`SIGNUP_GRANT_MICROS` (default zero) through the ledger. Admin grants also write
+the ledger atomically; the old grant transaction rows remain historical only.

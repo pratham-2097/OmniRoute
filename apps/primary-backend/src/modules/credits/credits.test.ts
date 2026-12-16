@@ -33,7 +33,7 @@ test("members cannot grant; admins grant atomically to an existing user", async 
         },
         body: JSON.stringify({
           userId: member.id,
-          amount: 250,
+          amount: "250",
           note: "fixture",
         }),
       }),
@@ -43,12 +43,12 @@ test("members cannot grant; admins grant atomically to an existing user", async 
   expect((await grant(admin.id)).status).toBe(200);
   expect(
     (await prisma.user.findUniqueOrThrow({ where: { id: member.id } })).credits,
-  ).toBe(1250);
-  const rows = await prisma.onrampTransaction.findMany({
+  ).toBe(250n);
+  const rows = await prisma.creditLedger.findMany({
     where: { userId: member.id },
   });
   expect(rows).toHaveLength(1);
-  expect(rows[0]?.status).toBe("completed");
+  expect(rows[0]?.type).toBe("GRANT");
   expect(
     (
       await app.handle(
@@ -56,4 +56,49 @@ test("members cannot grant; admins grant atomically to an existing user", async 
       )
     ).status,
   ).toBe(404);
+});
+
+test("money JSON strings preserve values above Number precision and ledger ownership", async () => {
+  const user = await prisma.user.create({
+    data: {
+      email: `money-${crypto.randomUUID()}@example.com`,
+      password: "fixture",
+      role: "ADMIN",
+    },
+  });
+  const token = await jwtPlugin.decorator.jwt.sign({
+    sub: String(user.id),
+    tv: 0,
+    exp: Math.floor(Date.now() / 1000) + 60,
+  });
+  const headers = {
+    cookie: `auth=${token}`,
+    "content-type": "application/json",
+  };
+  const response = await app.handle(
+    new Request("http://example.com/admin/credits/grant", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        userId: user.id,
+        amount: "9007199254740993",
+        note: "Fixture large integer",
+      }),
+    }),
+  );
+  expect(response.status).toBe(200);
+  expect((await response.json()).credits).toBe("9007199254740993");
+  const ledger = await app.handle(
+    new Request("http://example.com/credits/ledger", { headers }),
+  );
+  const rows = await ledger.json();
+  expect(rows.entries).toHaveLength(1);
+  expect(rows.entries[0].amountMicros).toBe("9007199254740993");
+  const sum = await prisma.creditLedger.aggregate({
+    where: { userId: user.id },
+    _sum: { amountMicros: true },
+  });
+  expect(sum._sum.amountMicros).toBe(
+    (await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).credits,
+  );
 });

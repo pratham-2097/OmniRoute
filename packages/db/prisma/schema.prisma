@@ -23,10 +23,11 @@ model User {
   updatedAt DateTime @updatedAt
   tokenVersion       Int @default(0)
   password           String
-  credits            Int                 @default(1000)
+  credits            BigInt                 @default(0)
   apiKeys            ApiKey[]
   onrampTransactions OnrampTransaction[]
   conversations      Conversation[]
+  ledger CreditLedger[]
 }
 
 model ApiKey {
@@ -40,7 +41,7 @@ model ApiKey {
   disabled      Boolean        @default(false)
   deleted         Boolean        @default(false)
   lastUsed      DateTime?   
-  creditsConsumed Int          @default(0)
+  creditsConsumed BigInt          @default(0)
   user          User           @relation(fields: [userId], references: [id])
   conversations Conversation[]
   @@index([userId])
@@ -90,6 +91,7 @@ model Model {
 }
 
 model Provider {
+ credentials ProviderCredential[]
  slug String @unique
  kind ProviderKind
  apiFormat ApiFormat
@@ -120,16 +122,94 @@ model ModelProviderMapping {
  @@unique([modelId, providerId])
 }
 
+enum LedgerType {
+ GRANT
+ TOPUP
+ RESERVE
+ SETTLE
+ REFUND
+ ADJUST
+}
+enum RequestStatus {
+ OK
+ UPSTREAM_ERROR
+ GATEWAY_ERROR
+ BLOCKED
+ KILLED
+ CLIENT_ABORT
+ INSUFFICIENT_CREDITS
+}
+model CreditLedger {
+ id String @id @default(uuid())
+ userId Int
+ type LedgerType
+ amountMicros BigInt
+ balanceAfter BigInt
+ conversationId String?
+ idempotencyKey String? @unique
+ note String?
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id])
+ @@index([userId,createdAt])
+ @@index([type,createdAt])
+}
 model Conversation {
-  id                     Int                  @id @default(autoincrement())
-  userId                 Int
-  apiKeyId               Int
-  modelProviderMappingId Int
-  input                  String
-  output                 String
-  inputTokenCount        Int
-  outputTokenCount       Int
-  user                   User                 @relation(fields: [userId], references: [id])
-  apiKey                 ApiKey               @relation(fields: [apiKeyId], references: [id])
-  modelProviderMapping   ModelProviderMapping @relation(fields: [modelProviderMappingId], references: [id])
+ id String @id @default(uuid())
+ userId Int
+ apiKeyId Int
+ modelProviderMappingId Int?
+ providerCredentialId String?
+ endpoint String
+ clientFormat ApiFormat
+ requestedModel String
+ servedModel String?
+ stream Boolean
+ status RequestStatus
+ httpStatus Int
+ inputTokenCount Int @default(0)
+ outputTokenCount Int @default(0)
+ cacheReadTokens Int @default(0)
+ cacheWriteTokens Int @default(0)
+ reasoningTokens Int @default(0)
+ usageEstimated Boolean @default(false)
+ costMicros BigInt @default(0)
+ latencyMs Int
+ ttftMs Int?
+ attempts Int @default(1)
+ errorCode String?
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id])
+ apiKey ApiKey @relation(fields:[apiKeyId],references:[id])
+ modelProviderMapping ModelProviderMapping? @relation(fields:[modelProviderMappingId],references:[id])
+ recording RequestRecording?
+ @@index([userId,createdAt])
+ @@index([apiKeyId,createdAt])
+}
+model RequestRecording {
+ id String @id @default(uuid())
+ conversationId String @unique
+ ciphertext Bytes
+ iv Bytes
+ authTag Bytes
+ keyVersion Int
+ redacted Boolean @default(true)
+ expiresAt DateTime
+ createdAt DateTime @default(now())
+ conversation Conversation @relation(fields:[conversationId],references:[id],onDelete:Cascade)
+ @@index([expiresAt])
+}
+model ProviderCredential {
+ id String @id @default(uuid())
+ providerId Int
+ label String
+ ciphertext Bytes
+ iv Bytes
+ authTag Bytes
+ keyVersion Int
+ last4 String
+ priority Int @default(100)
+ enabled Boolean @default(true)
+ createdAt DateTime @default(now())
+ provider Provider @relation(fields:[providerId],references:[id])
+ @@index([providerId,enabled])
 }
