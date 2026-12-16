@@ -27,8 +27,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 
 ## M0: Harden the base
 
-### [ ] M0-01 Repo hygiene and pinned dependencies
-- Implementation and task acceptance checks pass locally. BLOCKED: full definition of done requires `bun run ci`, which is introduced by M0-02 and does not exist yet.
+### [x] M0-01 Repo hygiene and pinned dependencies — 9a583d5
+- Acceptance checks passed; full CI subsequently passed with M0-02 tooling.
 - **Goal:** clean leftovers and make installs reproducible before any feature work.
 - **Files:** `package.json` (root), `apps/primary-backend/package.json`, `apps/api-backend/package.json`, `packages/db/package.json`, `apps/dashboard-frontend/package.json`, delete `apps/index.ts`, `apps/package.json`, `apps/bun.lock`, `apps/README.md`, `apps/.gitignore`, `apps/.cursor/`; `CLAUDE.md`; `bun.lock`.
 - **Notes:**
@@ -43,7 +43,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
   - `test ! -e apps/index.ts && test ! -e apps/package.json`.
 - **Depends on:** none.
 
-### [ ] M0-02 Test, typecheck and lint tooling
+### [x] M0-02 Test, typecheck and lint tooling — 5e4173d
 - **Goal:** every workspace has `test`, `check-types`, `lint` scripts that Turborepo runs.
 - **Files:** `turbo.json`, root `package.json`, each `apps/*/package.json` and `packages/db/package.json`, `apps/*/tsconfig.json`, new `.prettierignore`, new `apps/primary-backend/src/modules/models/service.test.ts` (first real test).
 - **Notes:**
