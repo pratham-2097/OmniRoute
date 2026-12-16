@@ -2,8 +2,8 @@
 
 How to use this file (Codex):
 - Pick the **first unchecked task whose dependencies are all checked**. Skip tasks marked **(optional)** or **(stretch)** unless Pratham asks for them.
-- One task = one branch = one PR. Branch name: `task/<ID>-<short-slug>`. Commit subject: `<type>(<scope>): <ID> <summary>`.
-- When done, change `[ ]` to `[x]` and append ` — <PR number or short SHA>`. If blocked, leave `[ ]` and add a line `BLOCKED: <reason>` under the task. If a **[verify]** item fails, add `VERIFY-FAILED: <what you found>` and stop.
+- Work directly on `main`: no task branches or pull requests. One commit per task, titled `<type>(<scope>): <ID> <summary>`. Run `bun run ci` locally before every commit. Push `main` once at the end of each passing batch; do not wait for GitHub Actions. At the next batch start, check the previous run once and fix failures first.
+- When done, change `[ ]` to `[x]` in the task commit and list its short SHA in the batch report. If blocked, leave `[ ]` and add a line `BLOCKED: <reason>` under the task. If a **[verify]** item fails, add `VERIFY-FAILED: <what you found>` and stop.
 - Acceptance commands assume the repo root, Bun 1.3.9, and `docker compose -f deploy/docker-compose.dev.yml up -d` running (after M0-03).
 - Spec references like §9 point to `docs/SPEC.md`.
 

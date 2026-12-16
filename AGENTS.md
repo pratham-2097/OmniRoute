@@ -64,7 +64,7 @@ cd packages/python-sdk && python -m pytest             # Python SDK (from M7)
 docker compose up -d --build                           # full stack (from M2-06)
 ```
 
-If Go or Python is not installed locally, run `bun run test --filter='!cli' --filter='!python-sdk'` and say so in the PR.
+If Go or Python is not installed locally, run `bun run test --filter='!cli' --filter='!python-sdk'` and say so in the batch report.
 Tests that need a database use `DATABASE_URL_TEST` and refuse to run against `DATABASE_URL`.
 
 ## 4. Coding conventions (follow the existing code)
@@ -133,40 +133,43 @@ Conformance tests in `conformance/` encode these rules. A change that makes them
 
 SPEC and TASKS mark some facts **[verify]** (library APIs, client config keys, header names). Before implementing one:
 1. Check the official docs or the installed package's types, or a recorded fixture.
-2. If confirmed, implement and note the source in the PR description.
+2. If confirmed, implement and note the source in the task notes and batch report.
 3. If not confirmed, stop, add `VERIFY-FAILED: <what you found>` under the task in `docs/TASKS.md`, and report it. Do not guess.
 
 ## 8. Definition of done (every task)
 
-- [ ] Only the task's scope was changed; files outside its list are touched only when required, and the PR says why.
-- [ ] Every acceptance command in the task passes locally; paste the commands and their results in the PR.
+- [ ] Only the task's scope was changed; files outside its list are touched only when required, and the batch report says why.
+- [ ] Every acceptance command in the task passes locally; record the commands and their results in the batch report.
 - [ ] `bun run ci` passes (plus Go/Python checks when those folders changed).
 - [ ] New logic has tests next to it; bug fixes have a test that failed before the fix.
 - [ ] Schema changes have a committed migration and `bun run db:drift` passes.
 - [ ] No secrets, no `console.log` debugging, no `TODO` without a task ID.
 - [ ] Protocol rules (section 5) and conformance tests still pass.
 - [ ] Docs updated when behaviour, env vars or commands changed (`docs/SPEC.md` env table, README, `.env.example`).
-- [ ] `docs/TASKS.md` checkbox ticked with the PR number or short SHA.
+- [ ] `docs/TASKS.md` checkbox ticked in the task commit; short SHA listed in the batch report.
 - [ ] If the task touches a LinkedIn claim, `docs/LINKEDIN_PARITY.md` updated.
 
 ## 9. Picking and finishing tasks
 
-1. Open `docs/TASKS.md`. Take the first task with `[ ]` whose dependencies are all `[x]`. Skip tasks marked (optional) or (stretch) unless asked.
-2. Create branch `task/<ID>-<slug>` (for example `task/M1-06-openai-adapter`).
-3. Read the task, then the SPEC sections it references, then the files it lists.
-4. Implement in small commits. Commit subject: `<type>(<scope>): <ID> <summary>`, for example `feat(gateway): M1-06 openai-compatible adapter`. Types: feat, fix, refactor, test, docs, chore, ci.
-5. Run the acceptance commands and `bun run ci`.
-6. Tick the box: `### [x] M1-06 ... — #42` (or short SHA). Add follow-ups you discovered as notes under the task, not as new code.
-7. Open a PR titled `<ID>: <title>` with: summary, files changed, acceptance results, verify notes, screenshots for UI tasks.
+1. Work directly on `main`. Do not create task branches or pull requests.
+2. Open `docs/TASKS.md`. Take the first unchecked task whose dependencies are checked. Skip optional/stretch tasks unless asked.
+3. Read the task, its referenced SPEC sections, and the files needed for it. Do not re-read unchanged files already understood in this batch.
+4. Implement the least code that meets the task. One commit per task. Commit subject: `<type>(<scope>): <ID> <summary>`; types: feat, fix, refactor, test, docs, chore, ci.
+5. Run the task acceptance commands and `bun run ci` locally before every commit. Fix failures before committing.
+6. Tick the checkbox in `docs/TASKS.md` in the task commit. Record the short SHA in the batch report. Add discovered follow-ups as notes under the task, not speculative code.
+7. Push `main` once at the end of each passing batch. Do not wait for GitHub Actions.
 
-If blocked: leave `[ ]`, add `BLOCKED: <reason>` under the task, and stop. Never mark a task done with failing acceptance checks.
+If blocked: leave the task unchecked, add `BLOCKED: <reason>` under it, and report. Never mark a task done with failing acceptance checks.
 
-Commits and PRs (repo owner's rule, also in CLAUDE.md): never add `Co-authored-by:` trailers for Codex, Claude or any assistant, and never add watermark text such as "Generated with", "Created by Codex/Claude", robot emoji, or AI tool links to commit messages, PR titles, PR bodies or code comments. Commit as the configured git user only. Messages are plain: `<type>(<scope>): <ID> <summary>`.
+Commit rules (repo owner's rule, also in CLAUDE.md): never add assistant `Co-authored-by:` trailers or watermark text such as "Generated with", "Created by Codex/Claude", robot emoji, or AI tool attribution to commits or code comments. Commit as the configured git user only. Keep messages plain: `<type>(<scope>): <ID> <summary>`.
 
-## Batch mode (fast path)
-When Pratham gives a range of tasks (for example "M0-04 to M0-09"):
-- Do them in order, one branch and one commit per task, without waiting for "next" between tasks.
-- Run `bun run ci` after each task. If it fails, fix and re-run; if it still fails after two attempts, stop and report.
-- Stop early only for: BLOCKED, VERIFY-FAILED, a decision only Pratham can make, or a missing secret.
-- Do not write a long report per task. At the end of the batch give one report: tasks done (ID + short SHA), what now works, anything that does not, manual test steps for the batch (numbered, with expected results), decisions and tools chosen (one line each), and what Pratham must do himself.
-- Never push to GitHub unless Pratham says so.
+## Batch mode
+
+When Pratham gives a task range:
+- Work in order directly on `main`, one commit per task, without waiting for "next" between tasks. No task branches or pull requests.
+- Run `bun run ci` locally before every commit. If it fails, fix and re-run; if it still fails after two attempts, stop and report.
+- Push `main` once when the batch passes locally. Note that GitHub Actions was triggered; do not wait for it.
+- At the start of the next batch, check the previous run once and fix any failure first. If it is still running, do not wait.
+- Stop early for BLOCKED, VERIFY-FAILED, a decision only Pratham can make, a missing secret, authentication errors, or merge conflicts. Do not change credentials or git config.
+- End with one batch report: tasks done (ID + short SHA), what now works, what does not, numbered manual tests with expected results, decisions/tools (one-line reasons), checks/results, and anything Pratham must do himself.
+- Include a "Conductor note" when a step would benefit from independent parallel work, a per-workspace database, or its Run button. Do not set Conductor up automatically.
