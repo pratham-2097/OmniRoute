@@ -5,7 +5,10 @@ import Elysia, { t } from "elysia";
 import { ApiKeyModel } from "./models";
 import { ApiKeyService } from "./service";
 
-export const app = new Elysia({ prefix: "api-keys" })
+export const app = new Elysia({
+  prefix: "api-keys",
+  detail: { tags: ["apiKeys"] },
+})
   .use(authPlugin)
   .post(
     "/",

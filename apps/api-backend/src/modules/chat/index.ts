@@ -4,7 +4,7 @@ import { authPlugin } from "../../lib/auth";
 import { ChatModel } from "./models";
 import { ChatService } from "./service";
 const rawBodies = new WeakMap<Request, ArrayBuffer>();
-export const app = new Elysia({ prefix: "v1/chat" })
+export const app = new Elysia({ prefix: "v1/chat", detail: { tags: ["chat"] } })
   .use(authPlugin)
   .onError(({ code }) => {
     if (code === "VALIDATION" || code === "PARSE")

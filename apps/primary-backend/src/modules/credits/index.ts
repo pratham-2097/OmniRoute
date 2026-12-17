@@ -4,7 +4,10 @@ import { authPlugin, requireAdmin } from "../../middleware";
 import { CreditsModel } from "./models";
 import { CreditsService } from "./service";
 import { Prisma } from "../../../../../packages/db/generated/prisma/client";
-export const app = new Elysia({ prefix: "admin/credits" })
+export const app = new Elysia({
+  prefix: "admin/credits",
+  detail: { tags: ["credits"] },
+})
   .use(requireAdmin)
   .post(
     "/grant",
@@ -38,7 +41,10 @@ export const app = new Elysia({ prefix: "admin/credits" })
     },
   );
 
-export const ledgerApp = new Elysia({ prefix: "credits" })
+export const ledgerApp = new Elysia({
+  prefix: "credits",
+  detail: { tags: ["credits"] },
+})
   .use(authPlugin)
   .get(
     "/ledger",

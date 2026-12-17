@@ -3,7 +3,10 @@ import { requireAdmin } from "../../middleware";
 import { ProviderCredentialsModel as Model } from "./models";
 import { ProviderCredentialsService as Service } from "./service";
 import { Prisma } from "../../../../../packages/db/generated/prisma/client";
-export const app = new Elysia({ prefix: "admin/provider-credentials" })
+export const app = new Elysia({
+  prefix: "admin/provider-credentials",
+  detail: { tags: ["providerCredentials"] },
+})
   .use(requireAdmin)
   .get("/", () => Service.list(), {
     response: { 200: Model.list, 401: Model.error, 403: Model.error },

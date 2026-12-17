@@ -28,6 +28,8 @@ M1-09: mock tests verify reserve/settle, exact cost, insufficient-credit blockin
 
 M1-10: opt-in encrypted recording, TTL purge, and history retention pass mock integration tests. Stored copies are not yet redacted.
 
+M1-11: generated OpenAPI specs from both apps include runtime request schemas; docs exposure is configurable.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

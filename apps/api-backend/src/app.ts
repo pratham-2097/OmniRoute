@@ -1,8 +1,17 @@
+import { openapi } from "@elysiajs/openapi";
+import { loadEnv, gatewayEnvSchema } from "shared";
 import { app as chatApp } from "./modules/chat";
 import { Elysia, t } from "elysia";
 import { prisma } from "db";
 import { app as modelsApp } from "./modules/models";
 export const app = new Elysia()
+  .use(
+    openapi({
+      enabled: loadEnv(gatewayEnvSchema).OPENAPI_PUBLIC,
+      exclude: { paths: [/^\/internal(?:\/|$)/, /^\/hooks(?:\/|$)/] },
+      documentation: { tags: [{ name: "Gateway" }] },
+    }),
+  )
   .onRequest(({ set }) => {
     set.headers["x-omniroute-request-id"] = crypto.randomUUID();
   })

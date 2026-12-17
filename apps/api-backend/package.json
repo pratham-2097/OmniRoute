@@ -16,8 +16,9 @@
     "dev": "bun run --watch src/index.ts"
   },
   "dependencies": {
-    "elysia": "1.4.27",
+    "@elysiajs/openapi": "1.4.15",
     "db": "*",
+    "elysia": "1.4.27",
     "shared": "*"
   }
 }

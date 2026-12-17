@@ -256,7 +256,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: recording off → no `RequestRecording` row; on → row exists, ciphertext does not contain a known prompt string, decrypt returns it; expired row removed by the purge job; deleted key's conversations remain queryable.
 - **Depends on:** M1-09.
 
-### [ ] M1-11 OpenAPI docs from TypeBox schemas
+### [x] M1-11 OpenAPI docs from TypeBox schemas
+- Verified @elysiajs/openapi 1.4.15 peer range >=1.4.0 and installed types/default endpoints /openapi and /openapi/json. Official Swagger plugin is deprecated; OpenAPI selected (https://elysiajs.com/plugins/openapi).
 - **Goal:** "one schema handles runtime validation, TypeScript types and auto-generated OpenAPI docs" is demonstrable.
 - **Files:** `apps/primary-backend/src/app.ts`, `apps/api-backend/src/app.ts`, both `package.json`s.
 - **Notes:** add Elysia's OpenAPI plugin [verify whether the current package is `@elysiajs/openapi` or `@elysiajs/swagger`, and its default paths]; tag routes by module; hide `/internal/*` and `/hooks/*`. Docs enabled in production behind an env flag `OPENAPI_PUBLIC` (default on for the gateway, off for admin).

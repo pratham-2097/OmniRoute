@@ -21,6 +21,7 @@ export function loadEnv<T extends TSchema>(
 const port = (value: number) =>
   Type.Integer({ minimum: 1, maximum: 65535, default: value });
 export const adminEnvSchema = Type.Object({
+  OPENAPI_PUBLIC: Type.Boolean({ default: false }),
   DATABASE_URL: Type.String({ minLength: 1 }),
   REDIS_URL: Type.String({ minLength: 1 }),
   JWT_SECRET: Type.String({ minLength: 32 }),
@@ -42,6 +43,7 @@ export const dashboardEnvSchema = Type.Object({
 });
 
 export const gatewayEnvSchema = Type.Object({
+  OPENAPI_PUBLIC: Type.Boolean({ default: true }),
   RESERVE_MAX_MICROS: Type.String({ pattern: "^[0-9]+$", default: "2000000" }),
   DEFAULT_MAX_OUTPUT_TOKENS_FOR_RESERVE: Type.Integer({
     minimum: 1,

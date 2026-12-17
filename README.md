@@ -597,3 +597,5 @@ the upstream provider can still charge for real calls.
 Chat requests now reserve and settle integer micro-dollar credits. Insufficient balances return 402 before contacting an upstream; failed requests refund reserves. Non-streaming responses include x-omniroute-cost-micros.
 
 Opt-in recording: PATCH /api-keys/:id with recordingEnabled and recordingTtlHours. Bodies are encrypted and currently marked redacted=false; automatic redaction arrives in M5-04. Run the worker to delete expired recordings every minute. Recording is off by default.
+
+OpenAPI: gateway /openapi and /openapi/json are enabled by default; admin docs require OPENAPI_PUBLIC=true. Internal and hook paths are excluded.

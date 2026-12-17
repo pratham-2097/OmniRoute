@@ -7,7 +7,7 @@ import { env } from "../../config";
 import { prisma } from "db";
 import { t } from "elysia";
 
-export const app = new Elysia({ prefix: "auth" })
+export const app = new Elysia({ prefix: "auth", detail: { tags: ["auth"] } })
 
   .use(jwtPlugin)
 
