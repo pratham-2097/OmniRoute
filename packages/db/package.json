@@ -10,7 +10,8 @@
     "check-types": "tsc --noEmit",
     "lint": "prettier --check .",
     "db:drift": "sh scripts/check-drift.sh",
-    "make-admin": "bun run scripts/make-admin.ts"
+    "make-admin": "bun run scripts/make-admin.ts",
+    "dev:bootstrap": "bun run scripts/dev-bootstrap.ts"
   },
   "prisma": {
     "seed": "bun run prisma/seed.ts"

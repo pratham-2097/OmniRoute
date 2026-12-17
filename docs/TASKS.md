@@ -26,6 +26,9 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 
 ---
 
+### [x] C0 Development bootstrap and mock upstream
+- Dev database guard, idempotent test grant, encrypted mock credential and private initial password file. Existing passwords are unchanged.
+
 ## M0: Harden the base
 
 ### [x] M0-01 Repo hygiene and pinned dependencies — 9a583d5

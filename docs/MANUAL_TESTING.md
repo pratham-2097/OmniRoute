@@ -48,7 +48,7 @@ Run once for your account (replace the email; never put passwords or provider se
 
     bun run --cwd packages/db dev:bootstrap -- you@example.com
 
-It promotes the account to admin, grants test credits, and configures a local mock provider and model (`mock/echo`). It refuses to run against a production database. Start the mock upstream as the command tells you, then refresh the dashboard.
+It promotes the account to admin, grants test credits, and configures a local mock provider and model (`mock/echo`). It refuses to run against a production database. Start the mock with `bun run --cwd packages/testkit mock:dev` (localhost:4010), then refresh the dashboard. New accounts have a generated password in the gitignored `.dev-admin-credentials.txt`; existing account passwords are unchanged. Bootstrap grants $5 once through the ledger. Both commands need the local env, including DATABASE_URL and OMNIROUTE_MASTER_KEY.
 
 ## 7. Test a request
 In Postman, Insomnia or another GUI HTTP client:
