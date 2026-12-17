@@ -20,15 +20,15 @@ import {
 const features = [
   {
     icon: Globe,
-    title: "200+ Models",
+    title: "Configured Models",
     description:
-      "Access GPT-4, Claude, Llama, Gemini, and hundreds more through a single endpoint.",
+      "Access enabled models from your self-hosted catalog through one endpoint.",
   },
   {
     icon: Layers,
     title: "Unified API",
     description:
-      "One integration, every model. Switch providers without changing your code.",
+      "Use one key for OpenAI-format chat requests across configured providers.",
   },
   {
     icon: BarChart3,
@@ -38,21 +38,21 @@ const features = [
   },
   {
     icon: Shield,
-    title: "Enterprise Ready",
+    title: "Encrypted Credentials",
     description:
-      "SOC 2 compliant infrastructure with 99.9% uptime and global edge routing.",
+      "Provider keys are encrypted at rest; API keys are stored as hashes.",
   },
   {
     icon: Code2,
     title: "Developer First",
     description:
-      "OpenAI-compatible API. Drop-in replacement — just change the base URL.",
+      "OpenAI-format chat completions with streaming and Anthropic translation.",
   },
   {
     icon: Zap,
-    title: "Instant Routing",
+    title: "Priority Routing",
     description:
-      "Automatic failover and smart routing finds the fastest, cheapest provider.",
+      "Mappings select by priority, then price, with fallback before the first byte.",
   },
 ];
 
@@ -68,15 +68,13 @@ const steps = [
     icon: Cpu,
     step: "02",
     title: "Choose a Model",
-    description:
-      "Pick from 200+ models — GPT-4, Claude, Llama, Gemini, and more.",
+    description: "Pick an enabled model from your configured catalog.",
   },
   {
     icon: Send,
     step: "03",
     title: "Make a Request",
-    description:
-      "Call our OpenAI-compatible endpoint. Drop-in replacement, zero friction.",
+    description: "Call /v1/chat/completions with your key and selected model.",
   },
 ];
 
@@ -144,7 +142,7 @@ export function Landing() {
     },
   });
 
-  const modelCount = modelsQuery.data?.models?.length ?? 200;
+  const modelCount = modelsQuery.data?.models?.length ?? 0;
 
   const statsSection = useInView();
   const featuresSection = useInView();
@@ -219,7 +217,7 @@ export function Landing() {
         <div className="relative max-w-6xl mx-auto px-6 text-center w-full">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/60 bg-card/50 backdrop-blur-sm text-xs font-medium text-muted-foreground mb-8">
             <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            {modelCount}+ models available
+            {modelCount} configured models
           </div>
 
           <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold tracking-tight leading-[1.08] max-w-5xl mx-auto">
@@ -272,12 +270,12 @@ export function Landing() {
           <div className="flex items-center justify-center gap-8 mt-12 text-sm text-muted-foreground flex-wrap">
             <span className="flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-emerald-400" />
-              {modelCount}+ Models
+              {modelCount} configured models
             </span>
             <span className="text-border/60">·</span>
-            <span>10k+ Developers</span>
+            <span>Self-hosted</span>
             <span className="text-border/60">·</span>
-            <span>99.9% Uptime</span>
+            <span>Opt-in recordings</span>
           </div>
 
           {/* Floating code card */}
@@ -297,7 +295,7 @@ export function Landing() {
               <pre className="p-5 text-sm font-mono leading-relaxed overflow-x-auto">
                 <code>
                   <span className="text-muted-foreground">
-                    {"// Just change the base URL — that's it\n"}
+                    {"// Use your gateway endpoint and API key\n"}
                   </span>
                   <span className="text-blue-400">{"const "}</span>
                   <span className="text-foreground">{"response "}</span>
@@ -306,13 +304,15 @@ export function Landing() {
                   <span className="text-yellow-300">{"fetch"}</span>
                   <span className="text-foreground">{"(\n"}</span>
                   <span className="text-emerald-400">
-                    {'  "https://omniroute.ai/api/v1/chat"'}
+                    {'  "https://YOUR_GATEWAY/v1/chat/completions"'}
                   </span>
                   <span className="text-foreground">{",\n  { "}</span>
                   <span className="text-foreground">{"method: "}</span>
                   <span className="text-emerald-400">{'"POST"'}</span>
                   <span className="text-foreground">
-                    {",\n    body: JSON."}
+                    {
+                      ",\n    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },\n    body: JSON."
+                    }
                   </span>
                   <span className="text-yellow-300">{"stringify"}</span>
                   <span className="text-foreground">{"({\n"}</span>
@@ -348,20 +348,20 @@ export function Landing() {
         <div className="max-w-4xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-3 gap-12">
           <StatCard
             value={modelCount}
-            suffix="+"
+            suffix=""
             label="AI Models Available"
             inView={statsSection.inView}
           />
           <StatCard
-            value={10000}
-            suffix="+"
-            label="Developers Building"
+            value={1}
+            suffix=""
+            label="Key across providers"
             inView={statsSection.inView}
           />
           <StatCard
-            value={99}
-            suffix=".9%"
-            label="Uptime SLA"
+            value={2}
+            suffix=""
+            label="Chat response formats (JSON / SSE)"
             inView={statsSection.inView}
           />
         </div>

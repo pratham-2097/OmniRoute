@@ -271,12 +271,13 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run check-types` passes; admin API tests for the three endpoints (ownership enforced: another user's conversation → 404); manual check listed in the PR: sign in, make a request with `curl`, see it on Usage.
 - **Depends on:** M1-10.
 
-### [ ] M1-13 Parity end-to-end test and README quickstart
+### [x] M1-13 Parity end-to-end test and README quickstart
 - **Goal:** one test file proves every LinkedIn claim; README tells the truth.
 - **Files:** new `tests/e2e/parity.test.ts` (root, uses testkit), new `scripts/smoke-providers.ts`, `README.md` (replace "OpenRouter clone ... learning journey" framing with a product README; keep the learning notes in `docs/learning/` by moving `Guide.md`, `README_TRACEBACK.md`), `docs/LINKEDIN_PARITY.md` (mark rows done), `apps/dashboard-frontend/src/pages/Landing.tsx` (claims must match reality).
 - **Notes:** the e2e test boots admin + gateway in-process against the test DB and four mock upstreams (OpenAI, Anthropic, Gemini-compatible, Mistral) and walks the parity table: sign up → cookie flags → create key → chat on each provider with one key → priority + fallback → cost charged in integer micros → conversation rows → soft delete → 401 on gateway and history still listed → OpenAPI JSON present. `smoke-providers.ts` does one real call per provider with real keys (manual, never in CI).
 - **Acceptance:** `bun test tests/e2e/parity.test.ts` passes in CI; `bun run scripts/smoke-providers.ts` documented in README (Pratham runs it with real keys and pastes the output into the PR).
 - **Depends on:** M1-11, M1-12.
+- **Evidence:** local mock parity test passes; wired into CI. Live smoke awaits owner keys. LinkedIn rows requiring M2/M3 remain pending rather than claiming unimplemented hardening or SDK conformance.
 
 ---
 
