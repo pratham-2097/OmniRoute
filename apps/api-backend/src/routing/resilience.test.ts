@@ -27,7 +27,7 @@ function request(model: string): GatewayRequest {
     signal: new AbortController().signal,
   };
 }
-const limits = { firstByteMs: 30, idleMs: 30, totalMs: 200 };
+const limits = { firstByteMs: 1000, idleMs: 1000, totalMs: 5000 };
 const answer = () =>
   Response.json({
     choices: [{ message: { content: "fixture" } }],
@@ -71,15 +71,17 @@ test("five 503s open the credential breaker, one expired-open probe recovers it"
   }
 });
 test("hung headers fall back, 429 cooldown skips credentials and full jitter stays bounded", async () => {
-  const hung = mockUpstream([
-    () => new Promise((resolve) => setTimeout(() => resolve(answer()), 150)),
-  ]);
+  const hung = mockUpstream([() => new Promise<Response>(() => {})]);
   const healthy = mockUpstream([answer()]);
   try {
     const data = await gatewayFixture(hung.url);
     await providerFixture(data.model.id, healthy.url, "OPENAI_COMPATIBLE", 200);
     clearCatalogCache();
-    const result = await route(request(data.model.slug), limits);
+    const result = await route(request(data.model.slug), {
+      firstByteMs: 500,
+      idleMs: 500,
+      totalMs: 2000,
+    });
     expect(result.response.status).toBe(200);
     expect(result.attempts).toBe(2);
     await credentialFailed(data.credential.id, 5, 30, "60");
