@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "shared/brand";
 import { formatUsd } from "shared/money";
 import { useQuery } from "@tanstack/react-query";
 import { useElysiaClient } from "@/providers/Eden";
@@ -83,7 +84,7 @@ export function Dashboard() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Overview of your OpenRouter account.
+            Overview of your {PRODUCT_NAME} account.
           </p>
         </div>
 
