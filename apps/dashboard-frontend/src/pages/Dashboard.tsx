@@ -27,6 +27,14 @@ export function Dashboard() {
     },
   });
 
+  const summaryQuery = useQuery({
+    queryKey: ["usage-summary"],
+    queryFn: async () => {
+      const result = await elysiaClient.usage.summary.get({ query: {} });
+      if (result.error) throw new Error("Unable to load spend");
+      return result.data;
+    },
+  });
   const modelsQuery = useQuery({
     queryKey: ["models"],
     queryFn: async () => {
@@ -38,10 +46,6 @@ export function Dashboard() {
 
   const apiKeys = apiKeysQuery.data?.apiKeys ?? [];
   const activeKeys = apiKeys.filter((k) => !k.disabled);
-  const totalCreditsUsed = apiKeys.reduce(
-    (sum, k) => sum + BigInt(k.creditsConsumed ?? "0"),
-    0n,
-  );
   const modelCount = modelsQuery.data?.models?.length ?? 0;
   const isLoading = apiKeysQuery.isLoading;
 
@@ -94,7 +98,7 @@ export function Dashboard() {
               </CardHeader>
               <CardContent>
                 <p className="text-3xl font-bold tracking-tight">
-                  {formatUsd(totalCreditsUsed)}
+                  {formatUsd(BigInt(summaryQuery.data?.costMicros ?? "0"))}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   across all keys

@@ -1,3 +1,4 @@
+import { Usage } from "./pages/Usage";
 import "./index.css";
 import { RequireAuth } from "./components/RequireAuth";
 import { BrowserRouter, Routes, Route } from "react-router";
@@ -23,6 +24,7 @@ export function App() {
             <Route path={"/signup"} element={<Signup />} />
             <Route path={"/signin"} element={<Signin />} />
             <Route element={<RequireAuth />}>
+              <Route path="/usage" element={<Usage />} />
               <Route path={"/dashboard"} element={<Dashboard />} />
               <Route path={"/credits"} element={<Credits />} />
               <Route path={"/api-keys"} element={<ApiKeys />} />

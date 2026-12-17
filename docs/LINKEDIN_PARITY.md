@@ -86,3 +86,5 @@ Things not to claim, even after M7:
 - Real payments (Stripe is test mode).
 - Users or traffic beyond Pratham's own unless that is true.
 - Any benchmark or accuracy number that is a target rather than a measurement.
+
+M1-12: owner-scoped usage list, summary and decrypted recording detail pass API tests, including history after key deletion. Dashboard spend and Usage pages use these APIs; browser walkthrough remains manual.

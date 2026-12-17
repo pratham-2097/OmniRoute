@@ -264,7 +264,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** test fetches the JSON spec from each app and asserts paths `/v1/chat/completions` (gateway) and `/api-keys` (admin) exist with request schemas.
 - **Depends on:** M1-09.
 
-### [ ] M1-12 Dashboard: balance, usage log, request detail, keys settings
+### [x] M1-12 Dashboard: balance, usage log, request detail, keys settings
 - **Goal:** the dashboard shows real spend, tokens and conversations.
 - **Files:** new `apps/primary-backend/src/modules/usage/{index,models,service}.ts`, `apps/dashboard-frontend/src/pages/{Dashboard,Credits,ApiKeys}.tsx`, new `apps/dashboard-frontend/src/pages/Usage.tsx`, `apps/dashboard-frontend/src/App.tsx`, `apps/dashboard-frontend/src/components/DashboardLayout.tsx`.
 - **Notes:** `GET /usage/conversations` (cursor pagination, filter by key), `GET /usage/conversations/:id` (recording decrypted server-side, owner only), `GET /usage/summary` (Postgres aggregates for now). Pages use `useElysiaClient()` + React Query like the existing pages; shadcn components; money via `formatUsd`. Keys page: toggles for recording + TTL. Keep the existing visual style.

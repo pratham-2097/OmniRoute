@@ -91,6 +91,18 @@ export function ApiKeys() {
     },
   });
 
+  const recordingMutation = useMutation({
+    mutationFn: async (input: {
+      id: string;
+      recordingEnabled?: boolean;
+      recordingTtlHours?: number;
+    }) => {
+      const { id, ...body } = input;
+      const result = await elysiaClient["api-keys"]({ id }).patch(body);
+      if (result.error) throw new Error("Unable to update recording");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["api-keys"] }),
+  });
   const copyToClipboard = async (text: string, id: string) => {
     await navigator.clipboard.writeText(text);
     setCopiedId(id);
@@ -258,6 +270,40 @@ export function ApiKeys() {
                       <td className="px-4 py-3 font-medium">{key.name}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5">
+                          <label className="text-xs">
+                            <input
+                              type="checkbox"
+                              checked={key.recordingEnabled}
+                              disabled={recordingMutation.isPending}
+                              onChange={(event) =>
+                                recordingMutation.mutate({
+                                  id: key.id,
+                                  recordingEnabled: event.target.checked,
+                                })
+                              }
+                            />{" "}
+                            Record encrypted bodies
+                          </label>
+                          <input
+                            aria-label="Recording TTL hours"
+                            type="number"
+                            min="1"
+                            max="8760"
+                            defaultValue={key.recordingTtlHours}
+                            className="w-20 bg-transparent border rounded px-1"
+                            onBlur={(event) => {
+                              const hours = Number(event.target.value);
+                              if (
+                                Number.isInteger(hours) &&
+                                hours >= 1 &&
+                                hours <= 8760
+                              )
+                                recordingMutation.mutate({
+                                  id: key.id,
+                                  recordingTtlHours: hours,
+                                });
+                            }}
+                          />
                           <code className="font-mono text-xs text-muted-foreground">
                             {key.keyPrefix}••••
                           </code>
@@ -322,11 +368,14 @@ export function ApiKeys() {
             </div>
           )}
 
-          {(toggleMutation.isError || deleteMutation.isError) && (
+          {(toggleMutation.isError ||
+            deleteMutation.isError ||
+            recordingMutation.isError) && (
             <div className="flex items-start gap-2.5 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3.5 py-3 mt-4">
               <AlertCircle className="size-4 shrink-0 mt-0.5" />
               <span>
-                {toggleMutation.error?.message ||
+                {recordingMutation.error?.message ||
+                  toggleMutation.error?.message ||
                   deleteMutation.error?.message ||
                   "Operation failed. Please try again."}
               </span>
