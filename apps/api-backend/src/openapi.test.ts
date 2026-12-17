@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
-process.env.OPENAPI_PUBLIC = "true";
-const { app: gateway } = await import("./app");
-const { app: admin } = await import("../../primary-backend/src/app");
+const { createApp: createGateway } = await import("./app");
+const { createApp: createAdmin } =
+  await import("../../primary-backend/src/app");
 test("both generated specs contain runtime request schemas and hide internal paths", async () => {
   for (const [app, path] of [
-    [gateway, "/v1/chat/completions"],
-    [admin, "/api-keys/"],
+    [createGateway(true), "/v1/chat/completions"],
+    [createAdmin(true), "/api-keys/"],
   ] as const) {
     const response = await app.handle(
       new Request("http://example.com/openapi/json"),
@@ -22,5 +22,20 @@ test("both generated specs contain runtime request schemas and hide internal pat
           value.startsWith("/internal/") || value.startsWith("/hooks/"),
       ),
     ).toBe(false);
+  }
+});
+
+test("OpenAPI configuration is explicit per app and independent of cached imports", async () => {
+  for (const create of [createAdmin, createGateway]) {
+    const disabled = create(false);
+    const enabled = create(true);
+    expect(
+      (await disabled.handle(new Request("http://example.com/openapi/json")))
+        .status,
+    ).toBe(404);
+    expect(
+      (await enabled.handle(new Request("http://example.com/openapi/json")))
+        .status,
+    ).toBe(200);
   }
 });

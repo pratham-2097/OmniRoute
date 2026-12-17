@@ -262,6 +262,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Depends on:** M1-09.
 
 ### [x] M1-11 OpenAPI docs from TypeBox schemas
+- CI follow-up: OpenAPI tests instantiate explicitly enabled apps instead of mutating env after cached imports; regression passes with admin app preloaded and covers enabled/disabled isolation.
 - Verified @elysiajs/openapi 1.4.15 peer range >=1.4.0 and installed types/default endpoints /openapi and /openapi/json. Official Swagger plugin is deprecated; OpenAPI selected (https://elysiajs.com/plugins/openapi).
 - **Goal:** "one schema handles runtime validation, TypeScript types and auto-generated OpenAPI docs" is demonstrable.
 - **Files:** `apps/primary-backend/src/app.ts`, `apps/api-backend/src/app.ts`, both `package.json`s.
