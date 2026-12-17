@@ -51,7 +51,7 @@ export function Signup() {
       return response.data;
     },
     onSuccess: () => {
-      navigate("/signin?created=1");
+      setTimeout(() => navigate("/signin?created=1"), 1500);
     },
   });
 
@@ -166,7 +166,7 @@ export function Signup() {
               {mutation.isSuccess && (
                 <div className="flex items-start gap-2.5 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3.5 py-3">
                   <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
-                  <span>Account created! Taking you to your dashboard...</span>
+                  <span>Account created! Taking you to sign in...</span>
                 </div>
               )}
 

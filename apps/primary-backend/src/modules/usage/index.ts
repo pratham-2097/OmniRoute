@@ -25,33 +25,6 @@ export const app = new Elysia({ prefix: "usage", detail: { tags: ["usage"] } })
     },
   )
   .get(
-    "/breakdown",
-    async ({ userId, query, status }) => {
-      const start = Date.parse(query.from),
-        end = Date.parse(query.to);
-      if (end <= start || end - start > 366 * 86400000)
-        return status(400, { message: "Choose a range up to one year." });
-      return Service.breakdown(
-        userId,
-        new Date(start),
-        new Date(end),
-        query.bucket ?? "day",
-      );
-    },
-    {
-      query: t.Object({
-        from: t.String({ format: "date-time" }),
-        to: t.String({ format: "date-time" }),
-        bucket: t.Optional(t.Union([t.Literal("hour"), t.Literal("day")])),
-      }),
-      response: {
-        200: t.Array(Model.bucket),
-        400: Model.error,
-        401: Model.error,
-      },
-    },
-  )
-  .get(
     "/summary",
     async ({ userId, query, status }) =>
       query.from &&

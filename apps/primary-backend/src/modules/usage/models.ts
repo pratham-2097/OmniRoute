@@ -40,19 +40,6 @@ export namespace UsageModel {
     inputTokens: t.Number(),
     outputTokens: t.Number(),
   });
-  export const bucket = t.Object({
-    date: t.String(),
-    model: t.String(),
-    provider: t.String(),
-    key: t.String(),
-    status: t.String(),
-    requests: t.Number(),
-    input: t.Number(),
-    output: t.Number(),
-    cached: t.Number(),
-    latency: t.Number(),
-    micros: t.String(),
-  });
   export const error = t.Object({ message: t.String() });
   export const query = t.Object({
     cursor: t.Optional(t.String({ format: "uuid" })),

@@ -1,3 +1,5 @@
+Deferred: not in use until after M2.
+
 # Dashboard UI spec (build instructions)
 
 Read together with `docs/design/DESIGN.md` (layout and pages) and `docs/design/preview-reference.html` (look and feel only, hardcoded mock).

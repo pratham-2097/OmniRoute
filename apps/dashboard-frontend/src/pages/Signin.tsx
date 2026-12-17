@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from "shared/brand";
 import { useElysiaClient } from "@/providers/Eden";
 import { useMutation } from "@tanstack/react-query";
 import { useRef } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 
 export function Signin() {
-  const [search] = useSearchParams();
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const elysiaClient = useElysiaClient();
@@ -56,6 +55,8 @@ export function Signin() {
     },
   });
 
+  const created =
+    new URLSearchParams(window.location.search).get("created") === "1";
   return (
     <div className="dark min-h-screen relative flex items-center justify-center bg-background overflow-hidden">
       {/* Animated gradient orbs */}
@@ -114,10 +115,8 @@ export function Signin() {
           </CardHeader>
 
           <CardContent>
-            {search.get("created") === "1" && (
-              <p role="status" className="mb-4 text-sm text-emerald-500">
-                Account created. Sign in with your email and password.
-              </p>
+            {created && (
+              <p role="status">Account created. Sign in to continue.</p>
             )}
             <form
               className="space-y-4"
