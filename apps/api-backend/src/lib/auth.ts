@@ -1,3 +1,4 @@
+import { errorDocs } from "shared";
 import { Elysia } from "elysia";
 import { prisma } from "db";
 import { hashApiKey, log, sharedRedis } from "shared";
@@ -12,6 +13,7 @@ export const authPlugin = new Elysia({ name: "gateway-key-auth" }).resolve(
       headers["x-api-key"];
     const invalid = () =>
       status(401, {
+        omniroute: errorDocs("invalid_api_key"),
         error: {
           message: "Invalid API key",
           type: "gateway_error",
@@ -51,6 +53,7 @@ export const authPlugin = new Elysia({ name: "gateway-key-auth" }).resolve(
       if (retryAfter) {
         set.headers["retry-after"] = String(retryAfter);
         return status(429, {
+          omniroute: errorDocs("rate_limited"),
           error: {
             message: "API key rate limit exceeded",
             type: "gateway_error",
@@ -62,6 +65,7 @@ export const authPlugin = new Elysia({ name: "gateway-key-auth" }).resolve(
     } catch {
       log("error", "Gateway key lookup unavailable", { request_id: requestId });
       return status(503, {
+        omniroute: errorDocs("gateway_unavailable"),
         error: {
           message: "Gateway authentication unavailable",
           type: "gateway_error",

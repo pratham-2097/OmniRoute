@@ -396,7 +396,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run check-types` passes; tests for the filter query builder; PR has screenshots.
 - **Depends on:** M1-12, M2-04.
 
-### [ ] M2-13 Error catalog
+### [x] M2-13 Error catalog
 - **Goal:** every gateway-generated error is documented and actionable.
 - **Files:** `packages/shared/src/errors.ts` (code → status, message, fix), `docs/errors.md` (generated), tests.
 - **Notes:** each code (`budget_exceeded`, `run_killed`, `model_not_found`, `provider_unavailable`, `budget_unavailable`, `guard_blocked`, ...) has a one-line fix; error bodies include `omniroute.docs` link text (not a live URL until docs are hosted). Provider errors still pass through unchanged.

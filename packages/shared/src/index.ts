@@ -11,3 +11,5 @@ export * from "./log";
 export * from "./provider-health";
 export * from "./http-lifecycle";
 export * from "./events";
+
+export { errorCatalog, errorDocs } from "./errors";

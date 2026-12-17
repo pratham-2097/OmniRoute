@@ -4,6 +4,7 @@ test("gateway errors preserve status and endpoint-specific JSON shapes", async (
   const openai = openAiError(401, "invalid_api_key", "Invalid key");
   expect(openai.status).toBe(401);
   expect(await openai.json()).toEqual({
+    omniroute: { docs: "docs/errors.md#invalid_api_key" },
     error: {
       message: "Invalid key",
       type: "gateway_error",

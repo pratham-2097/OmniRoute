@@ -1,3 +1,4 @@
+import { errorDocs } from "shared";
 import { accessLog, startRequest, oversized } from "shared";
 import { openapi } from "@elysiajs/openapi";
 import { loadEnv, gatewayEnvSchema } from "shared";
@@ -23,6 +24,7 @@ export function createApp(
         accessLog(request, 413, "body_limit");
         return new Response(
           JSON.stringify({
+            omniroute: errorDocs("body_too_large"),
             error: {
               type: "gateway_error",
               code: "body_too_large",
