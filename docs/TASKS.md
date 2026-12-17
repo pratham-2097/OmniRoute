@@ -382,7 +382,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests with a mock "local" server: provider created via preset serves a chat; metadata endpoint address rejected; manual: with Ollama running, one chat completes through the gateway (note in PR).
 - **Depends on:** M2-08.
 
-### [ ] M2-11 Data export, backup and delete
+### [x] M2-11 Data export, backup and delete
 - **Goal:** the user owns their data.
 - **Files:** `apps/primary-backend/src/modules/data/{index,service}.ts`, `scripts/backup.ts`, Settings page section, tests, `docs/data.md`.
 - **Notes:** `GET /me/export` (JSON or NDJSON stream of conversations and ledger, recordings only if recording was on, no provider secrets); `omniroute backup` command wrapper later in M4; "Delete my data" requires re-entering the password and writes an audit-style log line; deletion is a hard delete of the user's rows by an explicit action (this is the one hard-delete path, documented).

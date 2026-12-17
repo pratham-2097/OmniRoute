@@ -1,3 +1,4 @@
+import { Settings } from "./pages/Settings";
 import { Providers } from "./pages/Providers";
 import { Admin } from "./pages/Admin";
 import { Usage } from "./pages/Usage";
@@ -28,6 +29,7 @@ export function App() {
             <Route element={<RequireAuth />}>
               <Route path="/admin/catalog" element={<Admin />} />
               <Route path="/providers" element={<Providers />} />
+              <Route path="/settings" element={<Settings />} />
               <Route path="/usage" element={<Usage />} />
               <Route path={"/dashboard"} element={<Dashboard />} />
               <Route path={"/credits"} element={<Credits />} />

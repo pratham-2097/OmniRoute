@@ -1,3 +1,4 @@
+import { app as dataApp } from "./modules/data";
 import { app as catalogAdminApp } from "./modules/catalogAdmin";
 import { accessLog, startRequest, oversized } from "shared";
 import { app as healthApp } from "./modules/health";
@@ -53,7 +54,8 @@ export function createApp(
     .use(providerCredentialsApp)
     .use(usageApp)
     .use(healthApp)
-    .use(catalogAdminApp);
+    .use(catalogAdminApp)
+    .use(dataApp);
 }
 export const app = createApp();
 
