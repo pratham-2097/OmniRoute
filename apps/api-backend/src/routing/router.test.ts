@@ -226,7 +226,7 @@ test("first-byte timeout falls back before returning a stream", async () => {
   }
 });
 test("failure after the first client byte does not contact the fallback provider", async () => {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let failStream: (() => void) | undefined;
   const first = mockUpstream([
       new Response(
         new ReadableStream<Uint8Array>({
@@ -236,13 +236,8 @@ test("failure after the first client byte does not contact the fallback provider
                 'data: {"choices":[{"delta":{"content":"first"}}]}\n\n',
               ),
             );
-            timer = setTimeout(
-              () => controller.error(new Error("fixture stream failure")),
-              80,
-            );
-          },
-          cancel() {
-            clearTimeout(timer);
+            failStream = () =>
+              controller.error(new Error("fixture stream failure"));
           },
         }),
         { headers: { "content-type": "text/event-stream" } },
@@ -259,6 +254,7 @@ test("failure after the first client byte does not contact the fallback provider
     expect(new TextDecoder().decode((await reader.read()).value)).toContain(
       "first",
     );
+    failStream!();
     let remainder = "";
     try {
       for (;;) {
@@ -272,7 +268,6 @@ test("failure after the first client byte does not contact the fallback provider
     expect(remainder).not.toContain("[DONE]");
     expect(second.requests).toHaveLength(0);
   } finally {
-    clearTimeout(timer);
     first.stop();
     second.stop();
   }
