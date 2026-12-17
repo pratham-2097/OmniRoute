@@ -23,6 +23,7 @@ export abstract class ChatService {
       rawBody,
       json: body,
       headers: upstreamHeaders(request.headers),
+      preferFree: request.headers.get("x-omniroute-prefer") === "free",
       stream: body.stream === true,
       signal: request.signal,
     };

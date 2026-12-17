@@ -24,6 +24,7 @@ export interface NormalizedUsage {
   estimated: boolean;
 }
 export interface GatewayRequest {
+  preferFree?: boolean;
   requestId: string;
   endpoint:
     | "/v1/chat/completions"

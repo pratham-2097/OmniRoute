@@ -360,7 +360,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** update the M1-01 seed test to assert "at least the 5 core providers" (presets add more, disabled). `bun run db:seed` creates the presets disabled; tests: adding a key via the admin endpoint enables the provider and its models appear in `/v1/models` with `free: true`; a provider with no key never appears; `bun run db:drift` exits 0; a unit test fails if any preset lacks `sourceUrl` or `checkedAt`.
 - **Depends on:** M1-06, M2-05.
 
-### [ ] M2-09 Free-tier quota handling and free-first routing
+### [x] M2-09 Free-tier quota handling and free-first routing
 - **Goal:** free models are used first when asked, and hitting a free quota falls through cleanly instead of failing.
 - **Files:** `apps/api-backend/src/router/{select,free-quota}.ts`, `apps/api-backend/src/lua/free-quota.lua` (if needed), tests, `docs/providers.md`.
 - **Notes:**

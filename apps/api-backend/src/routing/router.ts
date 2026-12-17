@@ -1,3 +1,4 @@
+import { freeQuotaBlocked, markFreeQuota } from "./free-quota";
 import {
   allowCredential,
   breakerState,
@@ -109,6 +110,7 @@ export async function route(
       response: openAiError(404, "model_not_found", "Unknown model"),
       attempts: 0,
     };
+  const preferFree = req.preferFree === true;
   const candidates = model.modelProviderMappings
     .filter(
       (mapping) =>
@@ -117,6 +119,8 @@ export async function route(
         getAdapter(mapping.provider.kind)?.supports(req.clientFormat),
     )
     .sort((a, b) => {
+      if (preferFree && a.isFree !== b.isFree)
+        return Number(b.isFree) - Number(a.isFree);
       if (a.priority !== b.priority) return a.priority - b.priority;
       const left = a.inputPriceMicrosPerMTok + a.outputPriceMicrosPerMTok,
         right = b.inputPriceMicrosPerMTok + b.outputPriceMicrosPerMTok;
@@ -165,6 +169,7 @@ export async function route(
   );
   prepared.sort(
     (a, b) =>
+      (preferFree ? Number(b.mapping.isFree) - Number(a.mapping.isFree) : 0) ||
       a.mapping.priority - b.mapping.priority ||
       a.health - b.health ||
       candidates.indexOf(a.mapping) - candidates.indexOf(b.mapping),
@@ -172,6 +177,7 @@ export async function route(
   for (const { mapping, credentials } of prepared) {
     const adapter = getAdapter(mapping.provider.kind)!;
     for (const { credential } of credentials) {
+      if (mapping.isFree && (await freeQuotaBlocked(credential.id))) continue;
       if (!(await allowCredential(credential.id, env.CB_OPEN_SECONDS)))
         continue;
       for (let retry = 0; retry < env.RETRY_MAX_ATTEMPTS; retry++) {
@@ -198,10 +204,18 @@ export async function route(
           upstreamModelId: mapping.upstreamModelId,
           credential: { id: credential.id, secret },
           prices: {
-            inputMicrosPerMTok: mapping.inputPriceMicrosPerMTok,
-            outputMicrosPerMTok: mapping.outputPriceMicrosPerMTok,
-            cacheReadMicrosPerMTok: mapping.cacheReadPriceMicrosPerMTok,
-            cacheWriteMicrosPerMTok: mapping.cacheWritePriceMicrosPerMTok,
+            inputMicrosPerMTok: mapping.isFree
+              ? 0n
+              : mapping.inputPriceMicrosPerMTok,
+            outputMicrosPerMTok: mapping.isFree
+              ? 0n
+              : mapping.outputPriceMicrosPerMTok,
+            cacheReadMicrosPerMTok: mapping.isFree
+              ? 0n
+              : mapping.cacheReadPriceMicrosPerMTok,
+            cacheWriteMicrosPerMTok: mapping.isFree
+              ? 0n
+              : mapping.cacheWritePriceMicrosPerMTok,
           },
         };
         if (beforeSend) await beforeSend(target);
@@ -232,6 +246,16 @@ export async function route(
                 })
               : result.response;
           if (!response.ok) {
+            if (mapping.isFree && response.status === 429) {
+              await markFreeQuota(
+                credential.id,
+                response.headers.get("retry-after"),
+              );
+              if (last?.body) void last.body.cancel().catch(() => {});
+              last = response;
+              lastTarget = target;
+              break;
+            }
             if (
               adapter.classify(response.status, response.headers) === "fatal"
             ) {

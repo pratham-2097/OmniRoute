@@ -14,3 +14,5 @@ See https://docs.github.com/en/github-models.
 
 Import configured preset keys with bun run scripts/providers-import-env.ts after seeding.
 The importer never prints key values. Paid prices remain owner-maintained in pricing.json.
+
+Send x-omniroute-prefer: free to order free mappings before paid mappings. Free 429 responses suppress the credential until Retry-After or next UTC midnight. Routing ignores the skip list when Redis is unavailable. Paid fallback uses catalog pricing.
