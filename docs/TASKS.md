@@ -330,7 +330,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `docker compose up -d --build && sleep 20 && curl -fsS localhost:4000/readyz && curl -fsS localhost:3000/models` succeeds; images run as non-root (`docker compose exec gateway id -u` ≠ 0).
 - **Depends on:** M2-04.
 
-### [ ] M2-07 Billing correctness under concurrency
+### [x] M2-07 Billing correctness under concurrency
 - **Goal:** prove the atomic deduction claim.
 - **Files:** new `tests/billing/concurrency.test.ts`, maybe `apps/api-backend/src/metering/*` fixes.
 - **Notes:** user balance covers exactly 10 requests at the mock's fixed usage; fire 100 concurrent requests; assert ≤ 10 succeed (or at most 11 if overage rules allow), the rest get 402, final balance ≥ `-(max single overage)`, and `credits == sum(ledger)`. Also kill the gateway mid-request in a second test and verify the sweeper settles the orphan.
