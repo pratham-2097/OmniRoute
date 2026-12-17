@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "groq",
+    "baseUrl": "https://api.groq.com/openai/v1",
+    "envKey": "GROQ_API_KEY",
+    "freeTier": {
+      "kind": "quota",
+      "limitsNote": "Free-plan quotas vary by organization. Confirm the key belongs to a free plan.",
+      "sourceUrl": "https://console.groq.com/docs/rate-limits",
+      "checkedAt": "2026-12-17"
+    },
+    "models": [
+      {
+        "upstreamModelId": "openai/gpt-oss-120b",
+        "context": 131072,
+        "isFree": true
+      }
+    ]
+  },
+  {
+    "slug": "gemini",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "envKey": "GEMINI_API_KEY",
+    "freeTier": {
+      "kind": "quota",
+      "limitsNote": "[unverified] Confirm current free-tier model eligibility in AI Studio.",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/rate-limits",
+      "checkedAt": "2026-12-17"
+    },
+    "models": []
+  },
+  {
+    "slug": "openrouter",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "envKey": "OPENROUTER_API_KEY",
+    "freeTier": {
+      "kind": "quota",
+      "limitsNote": "Free variants have account-dependent quotas.",
+      "sourceUrl": "https://openrouter.ai/docs/guides/routing/model-variants/free",
+      "checkedAt": "2026-12-17"
+    },
+    "models": [
+      {
+        "upstreamModelId": "meta-llama/llama-3.2-3b-instruct:free",
+        "context": null,
+        "isFree": true
+      }
+    ]
+  },
+  {
+    "slug": "mistral",
+    "baseUrl": "https://api.mistral.ai/v1",
+    "envKey": "MISTRAL_API_KEY",
+    "freeTier": {
+      "kind": "none",
+      "limitsNote": "[unverified] Free availability requires account confirmation.",
+      "sourceUrl": "https://docs.mistral.ai/api",
+      "checkedAt": "2026-12-17"
+    },
+    "models": []
+  },
+  {
+    "slug": "cerebras",
+    "baseUrl": "https://api.cerebras.ai/v1",
+    "envKey": "CEREBRAS_API_KEY",
+    "freeTier": {
+      "kind": "none",
+      "limitsNote": "[unverified] Endpoint and permanent free eligibility require confirmation.",
+      "sourceUrl": "https://docs.cerebras.ai/quickstart",
+      "checkedAt": "2026-12-17"
+    },
+    "models": []
+  },
+  {
+    "slug": "github-models",
+    "baseUrl": null,
+    "envKey": null,
+    "freeTier": {
+      "kind": "none",
+      "limitsNote": "Retired July 30, 2026. Disabled permanently.",
+      "sourceUrl": "https://docs.github.com/en/github-models",
+      "checkedAt": "2026-12-17"
+    },
+    "models": []
+  }
+]

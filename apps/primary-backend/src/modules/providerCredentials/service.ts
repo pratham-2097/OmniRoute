@@ -1,5 +1,5 @@
 import { prisma } from "db";
-import { encrypt } from "shared";
+import { sharedRedis, encrypt } from "shared";
 const publicFields = {
   id: true,
   label: true,
@@ -39,6 +39,14 @@ export abstract class ProviderCredentialsService {
     secret: string;
     priority?: number;
   }) {
+    const provider = await prisma.provider.findUniqueOrThrow({
+      where: { id: body.providerId },
+    });
+    if (
+      provider.slug === "github-models" ||
+      JSON.stringify(provider.freeTier).includes("[unverified]")
+    )
+      throw Error("Provider disabled pending verification");
     const encrypted = await encrypt(new TextEncoder().encode(body.secret));
     const row = await prisma.providerCredential.create({
       data: {
@@ -50,6 +58,13 @@ export abstract class ProviderCredentialsService {
       },
       select: publicFields,
     });
+    await prisma.provider.update({
+      where: { id: body.providerId },
+      data: { enabled: true },
+    });
+    try {
+      await sharedRedis().send("INCR", ["catalog:version"]);
+    } catch {}
     return this.dto(row);
   }
   static async delete(id: string) {

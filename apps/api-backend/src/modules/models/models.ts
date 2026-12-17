@@ -8,6 +8,7 @@ export namespace ModelsModel {
         object: t.Literal("model"),
         created: t.Number(),
         owned_by: t.String(),
+        omniroute: t.Object({ free: t.Boolean() }),
       }),
     ),
   });

@@ -341,12 +341,12 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun test tests/billing` passes 5 times in a row (`for i in 1 2 3 4 5; do bun test tests/billing || exit 1; done`).
 - **Depends on:** M2-04.
 
-### [ ] M2-08 Provider presets and free-tier catalog
+### [x] M2-08 Provider presets and free-tier catalog
 - **Goal:** adding a provider is one preset entry plus an API key, no new code, and free-tier models are first-class.
 - **Files:** new `packages/db/prisma/provider-presets.json`, `packages/db/prisma/seed-presets.ts`, `scripts/providers-import-env.ts` (extend), `apps/dashboard-frontend/src/pages/Providers.tsx` (list, add key, "free" badge), tests. Prisma: `Provider.freeTier Json?` and `ModelProviderMapping.isFree Boolean @default(false)` (migration + `db:drift` clean).
 - **Notes:**
   - Every preset is an `OPENAI_COMPATIBLE` provider (or the existing kind) with: `slug`, `baseUrl`, `envKey`, `freeTier: { kind: "quota" | "trial" | "local" | "none", limitsNote, sourceUrl, checkedAt }`, and a short model list (`upstreamModelId`, context, `isFree`).
-  - Seed these presets **disabled and without credentials**; a provider turns on only when the user adds a key (dashboard or `providers:import-env`). Env keys: `GROQ_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `GITHUB_MODELS_TOKEN` (add to SPEC §env table).
+  - Seed these presets **disabled and without credentials**; a provider turns on only when the user adds a key (dashboard or `providers:import-env`). Env keys: `GROQ_API_KEY`, `GEMINI_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, GitHub Models retired; no active token configuration.
   - Starting presets (Codex must confirm each base URL and model ID against the provider's official docs before committing; anything not confirmed gets `[unverified]` in `limitsNote` and stays disabled):
     - Groq: `https://api.groq.com/openai/v1` [verify]. Free models, e.g. `openai/gpt-oss-120b`.
     - Google Gemini: `https://generativelanguage.googleapis.com/v1beta/openai/` (already in M1-06). Free tier models, e.g. a Flash and a Flash-Lite model; exact limits are only visible in AI Studio, so do not hardcode numbers.

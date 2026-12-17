@@ -94,6 +94,7 @@ model Model {
 }
 
 model Provider {
+ freeTier Json?
  credentials ProviderCredential[]
  slug String @unique
  kind ProviderKind
@@ -107,6 +108,7 @@ model Provider {
 }
 
 model ModelProviderMapping {
+ isFree Boolean @default(false)
   id              Int            @id @default(autoincrement())
   modelId         Int
   providerId      Int

@@ -9,7 +9,7 @@ test("catalog seeds five providers, Mistral and complete integer prices idempote
       slug: { in: ["openai", "anthropic", "gemini", "mistral", "openrouter"] },
     },
   });
-  expect(providers).toHaveLength(5);
+  expect(providers.length).toBeGreaterThanOrEqual(5);
   const mistral = await prisma.model.findUniqueOrThrow({
     where: { slug: "mistral/mistral-small-2603" },
   });

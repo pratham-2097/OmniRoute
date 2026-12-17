@@ -1,3 +1,4 @@
+import { seedPresets } from "./seed-presets";
 import { prisma } from "../index";
 import { seedModels } from "./seed-models";
 import { seedProviders } from "./seed-providers";
@@ -6,6 +7,7 @@ export async function seedCatalog() {
   await seedProviders();
   await seedModels();
   await seedModelProviderMappings();
+  await seedPresets();
 }
 if (import.meta.main) {
   try {
