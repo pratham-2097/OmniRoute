@@ -236,8 +236,7 @@ test("failure after the first client byte does not contact the fallback provider
                 'data: {"choices":[{"delta":{"content":"first"}}]}\n\n',
               ),
             );
-            failStream = () =>
-              controller.error(new Error("fixture stream failure"));
+            failStream = () => first.stop();
           },
         }),
         { headers: { "content-type": "text/event-stream" } },
