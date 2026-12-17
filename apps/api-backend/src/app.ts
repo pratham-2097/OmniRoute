@@ -1,3 +1,4 @@
+import { accessLog, startRequest, oversized } from "shared";
 import { openapi } from "@elysiajs/openapi";
 import { loadEnv, gatewayEnvSchema } from "shared";
 import { app as chatApp } from "./modules/chat";
@@ -12,9 +13,32 @@ export const app = new Elysia()
       documentation: { tags: [{ name: "Gateway" }] },
     }),
   )
-  .onRequest(({ set }) => {
-    set.headers["x-omniroute-request-id"] = crypto.randomUUID();
+  .onRequest(async ({ request, set }) => {
+    set.headers["x-omniroute-request-id"] = startRequest(request);
+    if (await oversized(request, loadEnv(gatewayEnvSchema).MAX_BODY_BYTES)) {
+      set.status = 413;
+      accessLog(request, 413, "body_limit");
+      return new Response(
+        JSON.stringify({
+          error: {
+            type: "gateway_error",
+            code: "body_too_large",
+            message: "Request body too large",
+          },
+        }),
+        { status: 413, headers: { "content-type": "application/json" } },
+      );
+    }
   })
+  .onAfterResponse(({ request, set, route, response }) =>
+    accessLog(
+      request,
+      response instanceof Response
+        ? response.status
+        : Number(set.status ?? 200),
+      route ?? "unmatched",
+    ),
+  )
   .get("/healthz", () => ({ status: "ok" as const }), {
     response: { 200: t.Object({ status: t.Literal("ok") }) },
   })

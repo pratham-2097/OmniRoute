@@ -962,7 +962,7 @@ TTL toDateTime(ts) + INTERVAL 180 DAY;
 | `RESERVE_MAX_MICROS` | gateway | no | `2000000` | caps a single reservation ($2) |
 | `DEFAULT_MAX_OUTPUT_TOKENS_FOR_RESERVE` | gateway | no | `4096` | |
 | `ANTHROPIC_DEFAULT_MAX_TOKENS` | gateway | no | `4096` | translation only |
-| `MAX_BODY_BYTES` | gateway | no | `33554432` | |
+| `MAX_BODY_BYTES` | gateway, admin | no | `33554432` | |
 | `KILL_RETRY_AFTER_SECONDS` | gateway | no | `300` | boot fails if ≤ 60 |
 | `RUN_IDLE_WINDOW_SECONDS` | gateway | no | `1800` | synthetic runs |
 | `RECORDING_DEFAULT_TTL_HOURS` | admin | no | `72` | |

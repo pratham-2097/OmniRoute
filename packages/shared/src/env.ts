@@ -21,6 +21,7 @@ export function loadEnv<T extends TSchema>(
 const port = (value: number) =>
   Type.Integer({ minimum: 1, maximum: 65535, default: value });
 export const adminEnvSchema = Type.Object({
+  MAX_BODY_BYTES: Type.Integer({ minimum: 1, default: 33554432 }),
   OPENAPI_PUBLIC: Type.Boolean({ default: false }),
   DATABASE_URL: Type.String({ minLength: 1 }),
   REDIS_URL: Type.String({ minLength: 1 }),
@@ -43,6 +44,7 @@ export const dashboardEnvSchema = Type.Object({
 });
 
 export const gatewayEnvSchema = Type.Object({
+  MAX_BODY_BYTES: Type.Integer({ minimum: 1, default: 33554432 }),
   REDIS_URL: Type.String({ minLength: 1 }),
   RETRY_MAX_ATTEMPTS: Type.Integer({ minimum: 1, default: 2 }),
   CB_FAILURE_THRESHOLD: Type.Integer({ minimum: 1, default: 5 }),

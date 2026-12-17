@@ -2,6 +2,10 @@ import { Type } from "@sinclair/typebox";
 import { loadEnv } from "./env";
 type Level = "debug" | "info" | "warn" | "error";
 interface Fields {
+  method?: string;
+  path?: string;
+  status?: number;
+  latency_ms?: number;
   request_id?: string;
   trace_id?: string;
   user_id?: number;
@@ -24,7 +28,16 @@ export function log(level: Level, msg: string, fields: Fields = {}) {
   const safe = Object.fromEntries(
     Object.entries(fields).filter(
       ([key, value]) =>
-        ["request_id", "trace_id", "user_id", "run_id"].includes(key) &&
+        [
+          "request_id",
+          "trace_id",
+          "user_id",
+          "run_id",
+          "method",
+          "path",
+          "status",
+          "latency_ms",
+        ].includes(key) &&
         (typeof value === "string" || typeof value === "number"),
     ),
   );

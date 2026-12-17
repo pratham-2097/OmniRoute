@@ -298,7 +298,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests with mock upstreams: 5 consecutive 503s open the breaker and the next request skips that credential without calling it; after `CB_OPEN_SECONDS` one probe is sent; a hung upstream hits the first-byte timeout and falls back.
 - **Depends on:** M2-01.
 
-### [ ] M2-03 Request IDs, structured logs, security headers, limits, graceful shutdown
+### [x] M2-03 Request IDs, structured logs, security headers, limits, graceful shutdown
 - **Goal:** operable services.
 - **Files:** `apps/api-backend/src/app.ts`, `apps/primary-backend/src/app.ts`, `apps/primary-backend/src/index.ts`, `apps/api-backend/src/index.ts`, `packages/shared/src/log.ts`.
 - **Notes:** `x-omniroute-request-id` = `Conversation.id`; JSON access log line per request without bodies; admin security headers (§15); `MAX_BODY_BYTES` → 413; on SIGTERM stop accepting, wait for in-flight streams up to 30 s, close Prisma/Redis.

@@ -42,7 +42,8 @@
         "OPENAPI_PUBLIC",
         "RETRY_MAX_ATTEMPTS",
         "CB_FAILURE_THRESHOLD",
-        "CB_OPEN_SECONDS"
+        "CB_OPEN_SECONDS",
+        "MAX_BODY_BYTES"
       ]
     },
     "test": {
@@ -70,7 +71,8 @@
         "OPENAPI_PUBLIC",
         "RETRY_MAX_ATTEMPTS",
         "CB_FAILURE_THRESHOLD",
-        "CB_OPEN_SECONDS"
+        "CB_OPEN_SECONDS",
+        "MAX_BODY_BYTES"
       ]
     }
   }

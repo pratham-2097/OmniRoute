@@ -2,7 +2,7 @@ import { prisma } from "db";
 import { recording } from "../../recording/record";
 import { reserve, InsufficientCredits } from "../../metering/reserve";
 import { settle, zeroUsage } from "../../metering/settle";
-import { openAiError, costMicros, log } from "shared";
+import { openAiError, costMicros, log, trackBackground } from "shared";
 import { upstreamHeaders } from "../../providers/http";
 import type { GatewayRequest } from "../../providers/types";
 import { route } from "../../routing/router";
@@ -84,7 +84,7 @@ export abstract class ChatService {
             cost.toString(),
           );
       } else
-        void finish().catch(() =>
+        void trackBackground(finish()).catch(() =>
           log("error", "Stream settlement failed", { request_id: requestId }),
         );
       return result.response;
