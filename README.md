@@ -2,7 +2,7 @@
 
 Self-hosted LLM gateway with an admin API and React dashboard. One OmniRoute key calls `/v1/chat/completions` across configured OpenAI, Anthropic, Gemini-compatible and Mistral upstreams. JSON and SSE responses, tool-call translation, integer micro-dollar metering, encrypted provider credentials and owner-scoped usage history are implemented.
 
-Routing orders enabled mappings by priority, then input/output price. Rate limits, server failures and timeouts can fall back before the first response byte. Circuit breakers, deployment hardening, native Anthropic passthrough and Codex Responses support are later milestones. This is not yet a production-grade gateway or a drop-in endpoint for Claude Code or Codex.
+Routing orders enabled mappings by priority, then input/output price. Rate limits, server failures and timeouts can fall back before the first response byte. Deployment hardening, native Anthropic passthrough and Codex Responses support are later milestones. This is not yet a production-grade gateway or a drop-in endpoint for Claude Code or Codex.
 
 ## Local setup
 
@@ -35,3 +35,5 @@ For manual live verification only, set `OMNIROUTE_SMOKE_URL` to your gateway ori
 Current scope and evidence: [task list](docs/TASKS.md), [specification](docs/SPEC.md), [claim status](docs/LINKEDIN_PARITY.md). Historical learning notes are in [docs/learning](docs/learning/).
 
 Per-key RPM limits can be set with `PATCH /api-keys/:id` (`rpmLimit`: positive integer or null). A 60-second auth cache is invalidated on admin key changes; rate-limit responses include `retry-after` up to 60 seconds. Redis outages fall back to database authentication and bypass RPM protection; account credit checks remain atomic in Postgres.
+
+Routing uses priority → breaker health → price; open credentials are skipped and one probe can recover after `CB_OPEN_SECONDS` (30 by default). `CB_FAILURE_THRESHOLD` defaults to 5. A 429 honors upstream cooldown; transient connection resets retry with bounded full jitter (`RETRY_MAX_ATTEMPTS`, default 2). Redis failure treats breakers as closed. Admins can inspect `/health/providers` or the dashboard health card.

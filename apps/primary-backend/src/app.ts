@@ -1,3 +1,4 @@
+import { app as healthApp } from "./modules/health";
 import { app as usageApp } from "./modules/usage";
 import { openapi } from "@elysiajs/openapi";
 import { loadEnv, adminEnvSchema } from "shared";
@@ -22,6 +23,7 @@ export const app = new Elysia()
   .use(creditsApp)
   .use(ledgerApp)
   .use(providerCredentialsApp)
-  .use(usageApp);
+  .use(usageApp)
+  .use(healthApp);
 
 export type App = typeof app;

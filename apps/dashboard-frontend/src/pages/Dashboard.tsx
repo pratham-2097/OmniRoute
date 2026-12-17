@@ -49,8 +49,35 @@ export function Dashboard() {
   const modelCount = modelsQuery.data?.models?.length ?? 0;
   const isLoading = apiKeysQuery.isLoading;
 
+  const healthQuery = useQuery({
+    queryKey: ["provider-health"],
+    queryFn: async () => {
+      const result = await elysiaClient.health.providers.get();
+      if (result.error)
+        throw new Error("Provider health unavailable (admin only)");
+      return result.data;
+    },
+    refetchInterval: 30000,
+  });
   return (
     <DashboardLayout>
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>Provider health (admin)</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {healthQuery.isError ? (
+            <p>{healthQuery.error.message}</p>
+          ) : (
+            healthQuery.data?.providers.map((row) => (
+              <p key={row.credentialId}>
+                {row.provider} / {row.label}: {row.state}
+              </p>
+            ))
+          )}
+        </CardContent>
+      </Card>
+
       <div className="space-y-8">
         {/* Header */}
         <div>

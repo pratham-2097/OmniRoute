@@ -291,7 +291,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: disabling a key takes effect on the next request (no stale cache); `rpmLimit=2` → third request in the minute gets 429 with `retry-after`.
 - **Depends on:** M1-13.
 
-### [ ] M2-02 Retries, timeouts, circuit breaker, provider health
+### [x] M2-02 Retries, timeouts, circuit breaker, provider health
 - **Goal:** resilient routing as in §8.
 - **Files:** `apps/api-backend/src/routing/{retry,breaker,timeouts}.ts` + tests, `apps/api-backend/src/routing/router.ts`, new `apps/primary-backend/src/modules/health/*`, dashboard provider-health widget on `Dashboard.tsx`.
 - **Notes:** exponential backoff with full jitter; three timeouts with `AbortController`; Redis-backed breaker per credential; credential cooldown after 429 using upstream `retry-after`; breaker state exposed at `GET /health/providers`.

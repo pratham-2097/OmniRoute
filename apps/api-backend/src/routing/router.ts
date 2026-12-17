@@ -1,3 +1,11 @@
+import {
+  allowCredential,
+  breakerState,
+  credentialFailed,
+  credentialSucceeded,
+} from "./breaker";
+import { retryDelay, retryable } from "./retry";
+import { upstreamTimeouts } from "./timeouts";
 import { loadEnv, gatewayEnvSchema, openAiError, log } from "shared";
 import { getAdapter } from "../providers/registry";
 import { isRecord } from "../providers/http";
@@ -124,11 +132,7 @@ export async function route(
       attempts: 0,
     };
   const env = loadEnv(gatewayEnvSchema);
-  const limits = timeouts ?? {
-    firstByteMs: env.UPSTREAM_FIRST_BYTE_TIMEOUT_MS,
-    idleMs: env.UPSTREAM_IDLE_TIMEOUT_MS,
-    totalMs: env.UPSTREAM_TOTAL_TIMEOUT_MS,
-  };
+  const limits = timeouts ?? upstreamTimeouts();
   let attempts = 0;
   let last: Response | undefined;
   let lastTarget: UpstreamTarget | undefined;
@@ -139,103 +143,167 @@ export async function route(
     headers.set("x-omniroute-provider", target.providerSlug);
     return new Response(response.body, { status: response.status, headers });
   };
-  for (const mapping of candidates) {
-    const adapter = getAdapter(mapping.provider.kind)!;
-    for (const credential of await credentialsFor(mapping.providerId)) {
-      if (req.signal.aborted)
-        return {
-          response: openAiError(502, "client_aborted", "Request cancelled"),
-          attempts,
-        };
-      let secret: string;
-      try {
-        secret = await credentialSecret(credential);
-      } catch {
-        log("warn", "Provider credential unavailable", {
-          request_id: req.requestId,
-        });
-        continue;
-      }
-      const target: UpstreamTarget = {
-        mappingId: mapping.id,
-        providerId: mapping.providerId,
-        providerSlug: mapping.provider.slug,
-        kind: mapping.provider.kind,
-        baseUrl: mapping.provider.baseUrl,
-        upstreamModelId: mapping.upstreamModelId,
-        credential: { id: credential.id, secret },
-        prices: {
-          inputMicrosPerMTok: mapping.inputPriceMicrosPerMTok,
-          outputMicrosPerMTok: mapping.outputPriceMicrosPerMTok,
-          cacheReadMicrosPerMTok: mapping.cacheReadPriceMicrosPerMTok,
-          cacheWriteMicrosPerMTok: mapping.cacheWritePriceMicrosPerMTok,
-        },
-      };
-      if (beforeSend) await beforeSend(target);
-      attempts++;
-      const started = Date.now();
-      const firstController = new AbortController();
-      const firstTimer = setTimeout(
-        () => firstController.abort(new Error("Upstream first byte timed out")),
-        limits.firstByteMs,
+  const prepared = await Promise.all(
+    candidates.map(async (mapping) => {
+      const credentials = await Promise.all(
+        (await credentialsFor(mapping.providerId)).map(async (credential) => ({
+          credential,
+          state: await breakerState(credential.id),
+        })),
       );
-      try {
-        const result = await adapter.send(
-          {
-            ...req,
-            signal: AbortSignal.any([req.signal, firstController.signal]),
-          },
-          target,
-          limits,
-        );
-        if (firstController.signal.aborted)
-          throw new Error("Upstream first byte timed out");
-        let response =
-          result.kind === "json"
-            ? Response.json(result.body, {
-                status: result.status,
-                headers: result.headers,
-              })
-            : result.response;
-        if (!response.ok) {
-          if (adapter.classify(response.status, response.headers) === "fatal") {
-            if (last?.body) void last.body.cancel().catch(() => {});
-            return { response: decorate(response, target), attempts, target };
-          }
-          if (last?.body) void last.body.cancel().catch(() => {});
-          last = response;
-          lastTarget = target;
-          continue;
-        }
-        response = await firstByte(
-          response,
-          Math.max(1, limits.firstByteMs - (Date.now() - started)),
-        );
-        if (firstController.signal.aborted) {
-          void response.body?.cancel().catch(() => {});
-          throw new Error("Upstream first byte timed out");
-        }
-        if (last?.body) void last.body.cancel().catch(() => {});
-        return {
-          response: decorate(response, target),
-          attempts,
-          target,
-          ...(result.kind === "translated" || result.kind === "json"
-            ? { usage: result.usage }
-            : {}),
-        };
-      } catch (error) {
-        firstController.abort(error);
-        if (error instanceof TranslationError) {
-          if (last?.body) void last.body.cancel().catch(() => {});
+      credentials.sort(
+        (a, b) =>
+          Number(a.state !== "closed") - Number(b.state !== "closed") ||
+          a.credential.priority - b.credential.priority,
+      );
+      return {
+        mapping,
+        credentials,
+        health: credentials.some((value) => value.state === "closed") ? 0 : 1,
+      };
+    }),
+  );
+  prepared.sort(
+    (a, b) =>
+      a.mapping.priority - b.mapping.priority ||
+      a.health - b.health ||
+      candidates.indexOf(a.mapping) - candidates.indexOf(b.mapping),
+  );
+  for (const { mapping, credentials } of prepared) {
+    const adapter = getAdapter(mapping.provider.kind)!;
+    for (const { credential } of credentials) {
+      if (!(await allowCredential(credential.id, env.CB_OPEN_SECONDS)))
+        continue;
+      for (let retry = 0; retry < env.RETRY_MAX_ATTEMPTS; retry++) {
+        if (req.signal.aborted)
           return {
-            response: openAiError(400, "invalid_request", error.message),
+            response: openAiError(502, "client_aborted", "Request cancelled"),
             attempts,
           };
+        let secret: string;
+        try {
+          secret = await credentialSecret(credential);
+        } catch {
+          log("warn", "Provider credential unavailable", {
+            request_id: req.requestId,
+          });
+          continue;
         }
-        if (req.signal.aborted) break;
-      } finally {
-        clearTimeout(firstTimer);
+        const target: UpstreamTarget = {
+          mappingId: mapping.id,
+          providerId: mapping.providerId,
+          providerSlug: mapping.provider.slug,
+          kind: mapping.provider.kind,
+          baseUrl: mapping.provider.baseUrl,
+          upstreamModelId: mapping.upstreamModelId,
+          credential: { id: credential.id, secret },
+          prices: {
+            inputMicrosPerMTok: mapping.inputPriceMicrosPerMTok,
+            outputMicrosPerMTok: mapping.outputPriceMicrosPerMTok,
+            cacheReadMicrosPerMTok: mapping.cacheReadPriceMicrosPerMTok,
+            cacheWriteMicrosPerMTok: mapping.cacheWritePriceMicrosPerMTok,
+          },
+        };
+        if (beforeSend) await beforeSend(target);
+        attempts++;
+        const started = Date.now();
+        const firstController = new AbortController();
+        const firstTimer = setTimeout(
+          () =>
+            firstController.abort(new Error("Upstream first byte timed out")),
+          limits.firstByteMs,
+        );
+        try {
+          const result = await adapter.send(
+            {
+              ...req,
+              signal: AbortSignal.any([req.signal, firstController.signal]),
+            },
+            target,
+            limits,
+          );
+          if (firstController.signal.aborted)
+            throw new Error("Upstream first byte timed out");
+          let response =
+            result.kind === "json"
+              ? Response.json(result.body, {
+                  status: result.status,
+                  headers: result.headers,
+                })
+              : result.response;
+          if (!response.ok) {
+            if (
+              adapter.classify(response.status, response.headers) === "fatal"
+            ) {
+              if (last?.body) void last.body.cancel().catch(() => {});
+              return { response: decorate(response, target), attempts, target };
+            }
+            const classification = adapter.classify(
+              response.status,
+              response.headers,
+            );
+            await credentialFailed(
+              credential.id,
+              env.CB_FAILURE_THRESHOLD,
+              env.CB_OPEN_SECONDS,
+              response.status === 429
+                ? response.headers.get("retry-after")
+                : null,
+            );
+            if (
+              classification === "retry_same" &&
+              retry + 1 < env.RETRY_MAX_ATTEMPTS
+            ) {
+              await response.body?.cancel();
+              await Bun.sleep(retryDelay(retry));
+              continue;
+            }
+            if (last?.body) void last.body.cancel().catch(() => {});
+            last = response;
+            lastTarget = target;
+            break;
+          }
+          response = await firstByte(
+            response,
+            Math.max(1, limits.firstByteMs - (Date.now() - started)),
+          );
+          if (firstController.signal.aborted) {
+            void response.body?.cancel().catch(() => {});
+            throw new Error("Upstream first byte timed out");
+          }
+          if (last?.body) void last.body.cancel().catch(() => {});
+          await credentialSucceeded(credential.id);
+          return {
+            response: decorate(response, target),
+            attempts,
+            target,
+            ...(result.kind === "translated" || result.kind === "json"
+              ? { usage: result.usage }
+              : {}),
+          };
+        } catch (error) {
+          firstController.abort(error);
+          if (error instanceof TranslationError) {
+            if (last?.body) void last.body.cancel().catch(() => {});
+            return {
+              response: openAiError(400, "invalid_request", error.message),
+              attempts,
+            };
+          }
+          if (req.signal.aborted) break;
+          await credentialFailed(
+            credential.id,
+            env.CB_FAILURE_THRESHOLD,
+            env.CB_OPEN_SECONDS,
+          );
+          if (retryable(error) && retry + 1 < env.RETRY_MAX_ATTEMPTS) {
+            await Bun.sleep(retryDelay(retry));
+            continue;
+          }
+          break;
+        } finally {
+          clearTimeout(firstTimer);
+        }
       }
     }
   }

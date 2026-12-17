@@ -43,6 +43,10 @@ export const dashboardEnvSchema = Type.Object({
 });
 
 export const gatewayEnvSchema = Type.Object({
+  REDIS_URL: Type.String({ minLength: 1 }),
+  RETRY_MAX_ATTEMPTS: Type.Integer({ minimum: 1, default: 2 }),
+  CB_FAILURE_THRESHOLD: Type.Integer({ minimum: 1, default: 5 }),
+  CB_OPEN_SECONDS: Type.Integer({ minimum: 1, default: 30 }),
   OPENAPI_PUBLIC: Type.Boolean({ default: true }),
   RESERVE_MAX_MICROS: Type.String({ pattern: "^[0-9]+$", default: "2000000" }),
   DEFAULT_MAX_OUTPUT_TOKENS_FOR_RESERVE: Type.Integer({
