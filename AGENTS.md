@@ -64,7 +64,7 @@ cd packages/python-sdk && python -m pytest             # Python SDK (from M7)
 docker compose up -d --build                           # full stack (from M2-06)
 ```
 
-If Go or Python is not installed locally, run `bun run test --filter='!cli' --filter='!python-sdk'` and say so in the batch report.
+Speed mode: do not run full suites locally, including language-exclusion variants. Report unavailable runtimes only when a task needs them.
 Tests that need a database use `DATABASE_URL_TEST` and refuse to run against `DATABASE_URL`.
 
 ## 4. Coding conventions (follow the existing code)
@@ -139,7 +139,7 @@ SPEC and TASKS mark some facts **[verify]** (library APIs, client config keys, h
 ## 8. Definition of done (every task)
 
 - [ ] Only the task's scope was changed; files outside its list are touched only when required, and the batch report says why.
-- [ ] Every acceptance command in the task passes locally; record the commands and their results in the batch report.
+- [ ] Use the single fastest focused acceptance check per task; type-check only when types changed. Full CI, full suites, lint and builds are owner-watched in Actions.
 - [ ] Focused tests for changed files pass; type-check only if types changed. The owner watches full CI in Actions.
 - [ ] New logic has tests next to it; bug fixes have a test that failed before the fix.
 - [ ] Schema changes have a committed migration and `bun run db:drift` passes.
@@ -172,4 +172,4 @@ When Pratham gives a task range:
 - The owner watches Actions. If Pratham reports a failure, fix it first with a new commit and push before starting new work. Do not wait for Actions.
 - Stop early for BLOCKED, VERIFY-FAILED, a decision only Pratham can make, a missing secret, authentication errors, or merge conflicts. Do not change credentials or git config.
 - End with one short batch report: tasks done with SHAs, what to test manually, and anything Pratham must do himself. No per-task reports.
-- Include a "Conductor note" when a step would benefit from independent parallel work, a per-workspace database, or its Run button. Do not set Conductor up automatically.
+- Include a "Conductor note" only when a step truly needs it. Do not set Conductor up automatically.

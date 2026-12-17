@@ -6,6 +6,7 @@ How to use this file (Codex):
 - When done, change `[ ]` to `[x]` in the task commit and list its short SHA in the batch report. If blocked, leave `[ ]` and add a line `BLOCKED: <reason>` under the task. If a **[verify]** item fails, add `VERIFY-FAILED: <what you found>` and stop.
 - Acceptance commands assume the repo root, Bun 1.3.9, and `docker compose -f deploy/docker-compose.dev.yml up -d` running (after M0-03).
 - Spec references like §9 point to `docs/SPEC.md`.
+- Speed mode overrides full-suite acceptance commands: no local `bun run ci`, full suites, lint or builds. Stop on push authentication errors; never change credentials or git config. No co-author trailers or watermark text. One short batch report; include a Conductor note only if truly needed.
 
 Milestones:
 
