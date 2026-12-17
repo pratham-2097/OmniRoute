@@ -318,6 +318,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Verified:** reused Bun 1.3.9 RedisClient.send (installed bun-types/redis.d.ts), not ioredis. Integration tests confirm XREADGROUP returns a stream-name object and XAUTOCLAIM returns an array. Orphan review is recorded in ledger notes and an ADMIN_ACTION log; hash-chained audit storage belongs to M5-07.
 
 ### [ ] M2-05 Admin catalog API and admin page
+- [x] API part: admin CRUD and catalog listing, exact dollar-string price conversion, Redis version invalidation on next gateway request; history-bearing mappings reject deletion. UI part remains pending.
 - **Goal:** models, providers, mappings and prices are editable without seeds.
 - **Files:** new `apps/primary-backend/src/modules/catalogAdmin/{index,models,service}.ts`, new `apps/dashboard-frontend/src/pages/Admin.tsx`, `App.tsx`.
 - **Notes:** admin-only CRUD per §4.2; price inputs in dollars per million tokens converted to micros server-side with string math (no floats); changes bump a `catalog:version` key in Redis so gateways reload the catalog cache.

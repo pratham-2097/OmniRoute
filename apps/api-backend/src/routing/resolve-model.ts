@@ -1,3 +1,4 @@
+import { sharedRedis } from "shared";
 import { prisma } from "db";
 async function readCatalog() {
   return prisma.model.findMany({
@@ -8,8 +9,14 @@ async function readCatalog() {
 export type Catalog = Awaited<ReturnType<typeof readCatalog>>;
 let cached: Catalog | undefined;
 let expiresAt = 0;
+let version: string | null = null;
 export async function catalog(): Promise<Catalog> {
-  if (!cached || Date.now() >= expiresAt) {
+  let current = version;
+  try {
+    current = await sharedRedis().get("catalog:version");
+  } catch {}
+  if (!cached || Date.now() >= expiresAt || current !== version) {
+    version = current;
     cached = await readCatalog();
     expiresAt = Date.now() + 30000;
   }

@@ -1,3 +1,4 @@
+import { app as catalogAdminApp } from "./modules/catalogAdmin";
 import { accessLog, startRequest, oversized } from "shared";
 import { app as healthApp } from "./modules/health";
 import { app as usageApp } from "./modules/usage";
@@ -48,6 +49,7 @@ export const app = new Elysia()
   .use(ledgerApp)
   .use(providerCredentialsApp)
   .use(usageApp)
-  .use(healthApp);
+  .use(healthApp)
+  .use(catalogAdminApp);
 
 export type App = typeof app;

@@ -549,7 +549,7 @@ Auth: JWT in the `auth` httpOnly cookie (dashboard) **or** `Authorization: Beare
 | credits | `GET /credits/ledger?cursor=`, `POST /admin/credits/grant` (admin) | M0-08, M1-09 |
 | payments | `POST /payments/checkout`, `POST /payments/webhook` (Stripe **test mode**, labelled demo) | M7-07 |
 | catalog (public) | `GET /models`, `GET /models/providers`, `GET /models/:id/providers` (existing) | – |
-| catalog (admin) | `POST/PUT/DELETE /admin/models`, `/admin/providers`, `/admin/mappings` | M2-05 |
+| catalog (admin) | `GET /admin/catalog`; `POST /admin/models`, `/admin/providers`, `/admin/mappings`; `PUT/DELETE` each at `/:id` | M2-05 |
 | provider keys (admin) | `GET/POST/DELETE /admin/provider-credentials` (list shows `last4` only) | M1-04 |
 | usage | `GET /usage/conversations?cursor=&apiKeyId=`, `GET /usage/conversations/:id` (+ decrypted recording if present and owned), `GET /usage/summary?from=&to=` | M1-12, M7-01 |
 | health | `GET /health/providers` (breaker state per provider) | M2-02 |
