@@ -557,3 +557,39 @@ prompts, function tool calls/results, stop sequences and tool choice; unsupporte
 content/parameters return 400 before upstream contact. Native Anthropic Messages
 and Claude Code are still deferred to M3 and never take this translation path.
 Anthropic-originated SSE errors become one OpenAI error event and close the stream.
+
+Routing resolves catalog slugs, then aliases, then upstream IDs. Enabled mappings
+are ordered by priority and then input-plus-output price; credentials are tried in
+priority order. 429/5xx/connection/first-byte failures try the next credential or
+provider before any client bytes. After a response starts, interruption is exposed
+to the client (transport error or EOF without DONE); another provider is never
+silently substituted. Catalog metadata is cached for 30 seconds.
+
+### Try chat without real keys
+
+With the test database configured, run:
+`bun test apps/api-backend/src/routing/router.test.ts`.
+These tests start local mock upstreams and use only fake encrypted credentials.
+They cover ordering, credential failover, timeout fallback, and interrupted SSE.
+
+### One real call with a GUI client
+
+After adding a real key, use Postman (or another HTTP GUI client):
+
+1. POST `/auth/sign-in` on the admin URL with your email/password; let the client
+   retain the response cookie. The account must be an admin.
+2. GET `/models/providers` on the admin URL to find the provider's numeric ID.
+3. POST `/admin/provider-credentials/` with JSON
+   `{"providerId":123,"label":"My provider","secret":"YOUR_PROVIDER_KEY"}`,
+   replacing the ID and secret. Expect last-four metadata, never the full key.
+4. Create an OmniRoute key in the dashboard. In the GUI client, POST to the gateway's
+   `/v1/chat/completions`, set Bearer auth to that key and Content-Type to
+   application/json, then send
+   `{"model":"openai/gpt-5-nano","messages":[{"role":"user","content":"Say hello"}],"stream":false}`
+   using an enabled catalog model mapped to your provider. Expect an assistant
+   response and x-omniroute-model/provider headers. Set stream true to try SSE.
+
+Apply migrations and seed the development database first. Master-key configuration
+is required to store/decrypt provider credentials. Fill catalog prices from official
+provider docs before live use. Gateway billing is not implemented until M1-09;
+the upstream provider can still charge for real calls.

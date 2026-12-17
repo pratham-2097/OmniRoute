@@ -22,6 +22,8 @@ M1-06: OpenAI-compatible JSON/SSE proxying, tool-delta preservation, usage filte
 
 M1-07: golden text/tool conversation and SSE translation fixtures pass against the mock Anthropic upstream, including cache usage and sequential tool indices. Live-provider and full parity proof remain pending.
 
+M1-08: mock tests cover priority/price ordering, disabled targets, credential failover, pre-first-byte fallback, interrupted streams without fallback, and catalog cache refresh. Circuit breakers and live-provider proof remain pending.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

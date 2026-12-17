@@ -235,7 +235,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** golden tests: a 2-turn tool-use conversation translates both ways; a recorded Anthropic SSE fixture becomes OpenAI chunks with correct `tool_calls` indices and `finish_reason`; usage = fixture usage.
 - **Depends on:** M1-06.
 
-### [ ] M1-08 Router: ModelProviderMapping selection and pre-first-byte fallback
+### [x] M1-08 Router: ModelProviderMapping selection and pre-first-byte fallback
 - **Goal:** "selects the best provider per model" is real and documented.
 - **Files:** `apps/api-backend/src/routing/{router,resolve-model,credentials}.ts` + tests, `apps/api-backend/src/modules/chat/service.ts`.
 - **Notes:** §8 steps 1–6 without the breaker (M2-02): resolve slug/alias/upstream id; filter enabled + supported; order by priority then blended price; credential selection; fallback on 429/5xx/timeout **before first byte**; `x-omniroute-model` and `x-omniroute-provider` headers. Cache the catalog in memory with a 30 s TTL.

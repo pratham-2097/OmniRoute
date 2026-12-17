@@ -1,3 +1,4 @@
+import { clearCatalogCache } from "../routing/resolve-model";
 import { expect, test } from "bun:test";
 import input from "../../../../packages/testkit/fixtures/anthropic/request-openai.json";
 import expected from "../../../../packages/testkit/fixtures/anthropic/request-anthropic.json";
@@ -190,6 +191,7 @@ test("unsupported audio produces HTTP 400 before contacting Anthropic", async ()
   const mock = mockUpstream([]);
   try {
     const data = await gatewayFixture(mock.url, "ANTHROPIC");
+    clearCatalogCache();
     const { app } = await import("../app");
     const response = await app.handle(
       new Request("http://example.com/v1/chat/completions", {

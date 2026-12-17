@@ -1,3 +1,4 @@
+import { clearCatalogCache } from "../../routing/resolve-model";
 import { expect, test } from "bun:test";
 import {
   mockUpstream,
@@ -21,6 +22,7 @@ test("authenticated chat route forwards JSON and streaming requests to the mock"
   ]);
   try {
     const fixture = await gatewayFixture(mock.url);
+    clearCatalogCache();
     const call = (stream: boolean) =>
       app.handle(
         new Request("http://example.com/v1/chat/completions", {
@@ -57,6 +59,7 @@ test("chat validation errors are 400 and Claude Code never reaches this translat
   const mock = mockUpstream([]);
   try {
     const fixture = await gatewayFixture(mock.url);
+    clearCatalogCache();
     const headers = {
       authorization: `Bearer ${fixture.key}`,
       "content-type": "application/json",
