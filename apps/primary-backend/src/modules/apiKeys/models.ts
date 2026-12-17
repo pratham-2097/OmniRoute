@@ -44,6 +44,8 @@ export namespace ApiKeyModel {
         creditsConsumed: t.String(),
         lastUsed: t.Nullable(t.Date()),
         disabled: t.Boolean(),
+        recordingEnabled: t.Boolean(),
+        recordingTtlHours: t.Number(),
       }),
     ),
   });

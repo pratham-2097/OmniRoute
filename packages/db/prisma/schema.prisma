@@ -31,6 +31,8 @@ model User {
 }
 
 model ApiKey {
+ recordingEnabled Boolean @default(false)
+ recordingTtlHours Int @default(72)
   createdAt DateTime @default(now())
   id            Int            @id @default(autoincrement())
   userId        Int

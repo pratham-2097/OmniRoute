@@ -26,6 +26,8 @@ M1-08: mock tests cover priority/price ordering, disabled targets, credential fa
 
 M1-09: mock tests verify reserve/settle, exact cost, insufficient-credit blocking, refunds and ledger/balance reconciliation.
 
+M1-10: opt-in encrypted recording, TTL purge, and history retention pass mock integration tests. Stored copies are not yet redacted.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |

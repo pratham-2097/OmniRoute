@@ -41,6 +41,8 @@ export abstract class ApiKeyService {
       creditsConsumed: apiKey.creditsConsumed.toString(),
       lastUsed: apiKey.lastUsed,
       disabled: apiKey.disabled,
+      recordingEnabled: apiKey.recordingEnabled,
+      recordingTtlHours: apiKey.recordingTtlHours,
     }));
   }
 

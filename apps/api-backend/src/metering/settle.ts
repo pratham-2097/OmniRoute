@@ -13,6 +13,9 @@ export const zeroUsage: NormalizedUsage = {
   estimated: false,
 };
 export interface Settlement {
+  recording?: Awaited<
+    ReturnType<typeof import("../recording/record").recording>
+  >;
   request: GatewayRequest;
   userId: number;
   apiKeyId: number;
@@ -67,6 +70,10 @@ export async function settle(value: Settlement) {
         attempts: value.attempts,
       },
     });
+    if (value.recording)
+      await tx.requestRecording.create({
+        data: { conversationId: value.request.requestId, ...value.recording },
+      });
     await tx.apiKey.update({
       where: { id: value.apiKeyId },
       data: {

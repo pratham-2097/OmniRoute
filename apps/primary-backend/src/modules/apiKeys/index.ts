@@ -1,3 +1,4 @@
+import { prisma } from "db";
 import { authPlugin } from "../../middleware";
 import { Prisma } from "../../../../../packages/db/generated/prisma/client";
 import Elysia, { t } from "elysia";
@@ -97,6 +98,29 @@ export const app = new Elysia({ prefix: "api-keys" })
         200: ApiKeyModel.deleteApiKeyResponseSchema,
         404: ApiKeyModel.deleteApiKeyResponseFailedSchema,
         500: ApiKeyModel.deleteApiKeyResponseFailedSchema,
+      },
+    },
+  )
+  .patch(
+    "/:id",
+    async ({ params, body, userId, status }) => {
+      const result = await prisma.apiKey.updateMany({
+        where: { id: Number(params.id), userId, deleted: false },
+        data: body,
+      });
+      return result.count
+        ? { message: "Key settings updated" }
+        : status(404, { message: "Key not found" });
+    },
+    {
+      params: t.Object({ id: t.String({ pattern: "^[1-9][0-9]*$" }) }),
+      body: t.Object({
+        recordingEnabled: t.Optional(t.Boolean()),
+        recordingTtlHours: t.Optional(t.Integer({ minimum: 1, maximum: 8760 })),
+      }),
+      response: {
+        200: t.Object({ message: t.String() }),
+        404: t.Object({ message: t.String() }),
       },
     },
   );

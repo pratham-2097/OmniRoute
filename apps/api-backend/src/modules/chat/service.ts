@@ -1,3 +1,5 @@
+import { prisma } from "db";
+import { recording } from "../../recording/record";
 import { reserve, InsufficientCredits } from "../../metering/reserve";
 import { settle, zeroUsage } from "../../metering/settle";
 import { openAiError, costMicros, log } from "shared";
@@ -30,6 +32,19 @@ export abstract class ChatService {
       const result = await route(req, undefined, async (target) => {
         reserved += await reserve(userId, req, target);
       });
+      const settings = await prisma.apiKey.findUniqueOrThrow({
+        where: { id: apiKeyId },
+        select: { recordingEnabled: true, recordingTtlHours: true },
+      });
+      let captured: Promise<string | null> | undefined;
+      if (settings.recordingEnabled && result.response.body) {
+        const [client, copy] = result.response.body.tee();
+        result.response = new Response(client, {
+          status: result.response.status,
+          headers: result.response.headers,
+        });
+        captured = new Response(copy).text().catch(() => null);
+      }
       const finish = async () => {
         const usage =
           result.response.ok && result.usage ? await result.usage : zeroUsage;
@@ -37,7 +52,17 @@ export abstract class ChatService {
           result.response.ok && result.target
             ? costMicros(usage, result.target.prices)
             : 0n;
+        const transcript = captured ? await captured : null;
         await settle({
+          ...(transcript !== null
+            ? {
+                recording: await recording(
+                  req,
+                  transcript,
+                  settings.recordingTtlHours,
+                ),
+              }
+            : {}),
           request: req,
           userId,
           apiKeyId,

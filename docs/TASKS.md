@@ -249,7 +249,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: balance 0 → 402 and upstream never called; a request with fixture usage charges exactly `costMicros(...)`; ledger RESERVE + SETTLE sum to `-cost`; `ApiKey.creditsConsumed` and `lastUsed` updated; upstream 500 → net charge 0.
 - **Depends on:** M1-08.
 
-### [ ] M1-10 Conversation logging + opt-in encrypted recording with TTL
+### [x] M1-10 Conversation logging + opt-in encrypted recording with TTL
 - **Goal:** "full conversation logging with token counts and cost" with privacy built in.
 - **Files:** `apps/api-backend/src/metering/settle.ts`, new `apps/api-backend/src/recording/record.ts` + test, `apps/primary-backend/src/modules/apiKeys/*` (`PATCH /api-keys/:id` for `recordingEnabled`, `recordingTtlHours`), new `apps/worker/` (package `worker`: `src/index.ts`, `src/jobs/purge-recordings.ts`), root `turbo.json`.
 - **Notes:** every request writes a `Conversation` row inside the settle transaction (status, tokens, cost, latency, ttft, mapping, credential, attempts, error code). If the key has recording on, also write `RequestRecording` (encrypted JSON of request body + response body or SSE event list; `expiresAt = now + ttl`). Redaction is added in M5-04; until then set `redacted=false`. Worker job deletes expired recordings every minute.
