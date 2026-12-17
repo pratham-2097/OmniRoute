@@ -1,7 +1,8 @@
+import { PRODUCT_NAME } from "shared/brand";
 import { useElysiaClient } from "@/providers/Eden";
 import { useMutation } from "@tanstack/react-query";
 import { useRef } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 
 export function Signin() {
+  const [search] = useSearchParams();
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const elysiaClient = useElysiaClient();
@@ -97,7 +99,7 @@ export function Signin() {
             <Zap className="size-4 text-primary" />
           </div>
           <span className="text-lg font-semibold tracking-tight text-foreground">
-            OpenRouter
+            {PRODUCT_NAME}
           </span>
         </div>
 
@@ -107,11 +109,16 @@ export function Signin() {
               Welcome back
             </CardTitle>
             <CardDescription className="text-muted-foreground/80">
-              Sign in to your OpenRouter account
+              Sign in to your {PRODUCT_NAME} account
             </CardDescription>
           </CardHeader>
 
           <CardContent>
+            {search.get("created") === "1" && (
+              <p role="status" className="mb-4 text-sm text-emerald-500">
+                Account created. Sign in with your email and password.
+              </p>
+            )}
             <form
               className="space-y-4"
               onSubmit={(e) => {
