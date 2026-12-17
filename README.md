@@ -593,3 +593,5 @@ Apply migrations and seed the development database first. Master-key configurati
 is required to store/decrypt provider credentials. Fill catalog prices from official
 provider docs before live use. Gateway billing is not implemented until M1-09;
 the upstream provider can still charge for real calls.
+
+Chat requests now reserve and settle integer micro-dollar credits. Insufficient balances return 402 before contacting an upstream; failed requests refund reserves. Non-streaming responses include x-omniroute-cost-micros.

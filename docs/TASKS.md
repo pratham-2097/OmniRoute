@@ -242,7 +242,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests with two mock upstreams: priority respected; disabled mapping skipped; first returns 503 → second serves and `attempts=2`; first stream fails after first byte → client sees the failure (no fallback); unknown model → 404 `model_not_found`.
 - **Depends on:** M1-07.
 
-### [ ] M1-09 Metering and atomic credit reserve/settle
+### [x] M1-09 Metering and atomic credit reserve/settle
 - **Goal:** every request is priced per token in integer micro-dollars and deducted atomically.
 - **Files:** `apps/api-backend/src/metering/{reserve,settle,usage}.ts` + tests, `apps/api-backend/src/modules/chat/service.ts`, `apps/primary-backend/src/modules/credits/*` (`GET /credits/ledger`).
 - **Notes:** §9 reserve/settle exactly; 402 `insufficient_credits` when the conditional update matches 0 rows; settle idempotent on `settle:<conversationId>`; settle runs after the stream tap finishes (non-blocking for the client); failed requests refund fully. `x-omniroute-cost-micros` on non-streaming responses.

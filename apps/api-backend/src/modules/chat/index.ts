@@ -16,8 +16,15 @@ export const app = new Elysia({ prefix: "v1/chat" })
   })
   .post(
     "/completions",
-    ({ body, request, requestId }) =>
-      ChatService.complete(body, request, rawBodies.get(request)!, requestId),
+    ({ body, request, requestId, user, apiKey }) =>
+      ChatService.complete(
+        body,
+        request,
+        rawBodies.get(request)!,
+        requestId,
+        user.id,
+        apiKey.id,
+      ),
     {
       parse: async ({ request }) => {
         const bytes = await request.arrayBuffer();

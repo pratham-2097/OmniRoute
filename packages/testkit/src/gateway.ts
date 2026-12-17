@@ -64,6 +64,16 @@ export async function gatewayFixture(
     data: {
       email: `chat-${crypto.randomUUID()}@example.com`,
       password: "fixture",
+      credits: 10000000n,
+    },
+  });
+  await prisma.creditLedger.create({
+    data: {
+      userId: user.id,
+      type: "GRANT",
+      amountMicros: 10000000n,
+      balanceAfter: 10000000n,
+      note: "Fixture funding",
     },
   });
   const key = generateApiKey();

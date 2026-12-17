@@ -76,6 +76,7 @@ async function firstByte(
 export async function route(
   req: GatewayRequest,
   timeouts?: Timeouts,
+  beforeSend?: (target: UpstreamTarget) => Promise<void>,
 ): Promise<RoutingResult> {
   if (
     [...req.headers.keys()].some((name) => name.startsWith("x-claude-code-")) ||
@@ -170,6 +171,7 @@ export async function route(
           cacheWriteMicrosPerMTok: mapping.cacheWritePriceMicrosPerMTok,
         },
       };
+      if (beforeSend) await beforeSend(target);
       attempts++;
       const started = Date.now();
       const firstController = new AbortController();

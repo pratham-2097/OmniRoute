@@ -24,6 +24,8 @@ M1-07: golden text/tool conversation and SSE translation fixtures pass against t
 
 M1-08: mock tests cover priority/price ordering, disabled targets, credential failover, pre-first-byte fallback, interrupted streams without fallback, and catalog cache refresh. Circuit breakers and live-provider proof remain pending.
 
+M1-09: mock tests verify reserve/settle, exact cost, insufficient-credit blocking, refunds and ledger/balance reconciliation.
+
 ## Claim → tasks → proof
 
 | # | Claim (LinkedIn wording, shortened) | Tasks that make it true | How to prove it | Status |
