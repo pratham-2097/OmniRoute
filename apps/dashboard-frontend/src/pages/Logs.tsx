@@ -47,6 +47,39 @@ export function Logs() {
       return old;
     });
   const rows = query.data?.rows ?? [];
+  const displayRows =
+    tab === "attempts"
+      ? rows.flatMap<Result["rows"][number]>((row) => {
+          if (!Array.isArray(row.attemptDetails) || !row.attemptDetails.length)
+            return [row];
+          return row.attemptDetails
+            .filter(
+              (
+                a,
+              ): a is {
+                provider: string;
+                model: string;
+                status: number;
+                latencyMs: number;
+                reason: string;
+              } =>
+                !!a &&
+                typeof a === "object" &&
+                !Array.isArray(a) &&
+                typeof a.provider === "string" &&
+                typeof a.model === "string" &&
+                typeof a.status === "number" &&
+                typeof a.latencyMs === "number" &&
+                typeof a.reason === "string",
+            )
+            .map((a) => ({
+              ...row,
+              provider: a.provider,
+              servedModel: a.model,
+              latencyMs: a.latencyMs,
+            }));
+        })
+      : rows;
   const volumes = Object.entries(
     rows.reduce<Record<string, number>>((a, r) => {
       const d = new Date(r.createdAt).toISOString().slice(0, 10);
@@ -169,8 +202,8 @@ export function Logs() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((row) => (
-                      <tr key={row.id} className="border-t">
+                    {displayRows.map((row, index) => (
+                      <tr key={row.id + "-" + index} className="border-t">
                         <td>{new Date(row.createdAt).toLocaleString()}</td>
                         <td>{row.servedModel ?? row.requestedModel}</td>
                         <td>{row.provider ?? "Unavailable"}</td>

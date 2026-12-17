@@ -8,7 +8,13 @@ export abstract class ModelsService {
             enabled: true,
             provider: {
               enabled: true,
-              credentials: { some: { enabled: true } },
+              OR: [
+                { credentials: { some: { enabled: true } } },
+                {
+                  slug: "ollama",
+                  freeTier: { path: ["kind"], equals: "local" },
+                },
+              ],
             },
           },
         },
@@ -20,7 +26,13 @@ export abstract class ModelsService {
             enabled: true,
             provider: {
               enabled: true,
-              credentials: { some: { enabled: true } },
+              OR: [
+                { credentials: { some: { enabled: true } } },
+                {
+                  slug: "ollama",
+                  freeTier: { path: ["kind"], equals: "local" },
+                },
+              ],
             },
           },
         },

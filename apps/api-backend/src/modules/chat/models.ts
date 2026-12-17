@@ -10,6 +10,7 @@ export namespace ChatModel {
   );
   export type Body = typeof body.static;
   export const error = t.Object({
+    omniroute: t.Optional(t.Object({ docs: t.String() })),
     error: t.Object({
       message: t.String(),
       type: t.String(),

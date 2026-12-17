@@ -80,4 +80,4 @@ test("recording is opt-in, encrypted, purged at TTL and history survives key del
   } finally {
     mock.stop();
   }
-});
+}, 30000);

@@ -1,5 +1,6 @@
+import { PRODUCT_NAME } from "shared/brand";
 import { useElysiaClient } from "../providers/Eden";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import {
@@ -29,6 +30,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   const client = useElysiaClient();
   const queryClient = useQueryClient();
+  const profile = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: async () => {
+      const r = await client.auth.me.get();
+      if (r.error) throw Error("Account unavailable");
+      return r.data;
+    },
+  });
   const handleSignOut = async () => {
     const result = await client.auth["sign-out"].post();
     if (result.error) return;
@@ -76,7 +85,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <Zap className="size-3.5 text-primary" />
           </div>
           <span className="text-sm font-semibold tracking-tight">
-            OmniRoute
+            {PRODUCT_NAME}
           </span>
         </div>
 
@@ -85,34 +94,40 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground/50 px-3 py-2 mb-1">
             Navigation
           </p>
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={cn(
-                  "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
-                  isActive
-                    ? "bg-primary/10 text-foreground font-medium border border-primary/15 shadow-sm"
-                    : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
-                )}
-              >
-                <item.icon
+          {navItems
+            .filter(
+              (item) =>
+                !["/admin/catalog", "/providers"].includes(item.href) ||
+                profile.data?.role === "ADMIN",
+            )
+            .map((item) => {
+              const isActive = location.pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
                   className={cn(
-                    "size-4 shrink-0 transition-colors",
+                    "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
                     isActive
-                      ? "text-primary"
-                      : "text-muted-foreground/70 group-hover:text-foreground",
+                      ? "bg-primary/10 text-foreground font-medium border border-primary/15 shadow-sm"
+                      : "text-muted-foreground hover:bg-accent/40 hover:text-foreground",
                   )}
-                />
-                <span className="flex-1">{item.label}</span>
-                {isActive && (
-                  <ChevronRight className="size-3 text-primary/60 shrink-0" />
-                )}
-              </Link>
-            );
-          })}
+                >
+                  <item.icon
+                    className={cn(
+                      "size-4 shrink-0 transition-colors",
+                      isActive
+                        ? "text-primary"
+                        : "text-muted-foreground/70 group-hover:text-foreground",
+                    )}
+                  />
+                  <span className="flex-1">{item.label}</span>
+                  {isActive && (
+                    <ChevronRight className="size-3 text-primary/60 shrink-0" />
+                  )}
+                </Link>
+              );
+            })}
         </nav>
 
         {/* User section */}

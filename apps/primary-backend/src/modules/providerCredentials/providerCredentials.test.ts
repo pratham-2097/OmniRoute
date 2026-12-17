@@ -1,8 +1,8 @@
+import { useFixtureKeys } from "../../../../../packages/testkit/src/gateway";
 import { expect, test } from "bun:test";
 import { testDatabaseUrl } from "../../../../../packages/testkit/src/db";
 testDatabaseUrl();
-process.env.OMNIROUTE_MASTER_KEY = Buffer.alloc(32, 7).toString("base64");
-process.env.OMNIROUTE_MASTER_KEY_VERSION = "1";
+useFixtureKeys();
 const { app } = await import("../../app");
 const { prisma } = await import("db");
 const { jwtPlugin } = await import("../../middleware");

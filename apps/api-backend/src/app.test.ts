@@ -1,8 +1,10 @@
+import { useFixtureKeys } from "../../../packages/testkit/src/gateway";
 import type { ModelsModel } from "./modules/models/models";
 type ModelList = typeof ModelsModel.list.static;
 import { expect, test } from "bun:test";
 import { testDatabaseUrl } from "../../../packages/testkit/src/db";
 testDatabaseUrl();
+useFixtureKeys();
 const { app } = await import("./app");
 const { prisma } = await import("db");
 const { generateApiKey, hashApiKey, invalidateApiKey } = await import("shared");
@@ -15,6 +17,9 @@ test("public health/readiness and protected models enforce hashed-key status", a
   ).toBe(200);
   const missing = await app.handle(new Request("http://example.com/v1/models"));
   expect(missing.status).toBe(401);
+  expect(await missing.clone().json()).toMatchObject({
+    omniroute: { docs: "docs/errors.md#invalid_api_key" },
+  });
   expect(
     ((await missing.json()) as { error: { code: string } }).error.code,
   ).toBe("invalid_api_key");
@@ -47,6 +52,15 @@ test("public health/readiness and protected models enforce hashed-key status", a
       baseUrl: "https://example.com",
       kind: "OPENAI_COMPATIBLE",
       apiFormat: "OPENAI_CHAT",
+    },
+  });
+  const { encrypt } = await import("shared");
+  await prisma.providerCredential.create({
+    data: {
+      providerId: provider.id,
+      label: "fixture",
+      last4: "ture",
+      ...(await encrypt(new TextEncoder().encode("fixture-key"))),
     },
   });
   const model = await prisma.model.create({

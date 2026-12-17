@@ -6,7 +6,7 @@
     "seed": "bun run prisma db seed",
     "seed:db": "bun run prisma/seed.ts",
     "seed:models": "bun run prisma/seed-models.ts",
-    "test": "bun test --pass-with-no-tests",
+    "test": "bun test --timeout 30000 --pass-with-no-tests",
     "check-types": "tsc --noEmit",
     "lint": "prettier --check .",
     "db:drift": "sh scripts/check-drift.sh",

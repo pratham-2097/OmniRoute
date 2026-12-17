@@ -13,6 +13,7 @@ export namespace ModelsModel {
     ),
   });
   export const error = t.Object({
+    omniroute: t.Optional(t.Object({ docs: t.String() })),
     error: t.Object({
       message: t.String(),
       type: t.String(),

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "shared/brand";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useElysiaClient } from "@/providers/Eden";
@@ -166,7 +167,7 @@ export function Landing() {
               <Zap className="size-3.5 text-primary" />
             </div>
             <span className="text-sm font-semibold tracking-tight">
-              OmniRoute
+              {PRODUCT_NAME}
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -590,10 +591,12 @@ export function Landing() {
         <div className="max-w-6xl mx-auto px-6 flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-2">
             <Zap className="size-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">OmniRoute</span>
+            <span className="text-xs text-muted-foreground">
+              {PRODUCT_NAME}
+            </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            &copy; 2026 OmniRoute. All rights reserved.
+            &copy; 2026 {PRODUCT_NAME}. All rights reserved.
           </p>
         </div>
       </footer>

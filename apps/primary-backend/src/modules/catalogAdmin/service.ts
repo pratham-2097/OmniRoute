@@ -75,6 +75,12 @@ export abstract class CatalogService {
     const existing = id
       ? await prisma.provider.findUnique({ where: { id } })
       : null;
+    if (
+      body.enabled &&
+      (body.slug === "github-models" ||
+        JSON.stringify(existing?.freeTier).includes("[unverified]"))
+    )
+      throw Error("Provider is retired or unverified");
     const local =
       existing?.slug === "ollama" &&
       (existing.freeTier as { kind?: string } | null)?.kind === "local" &&

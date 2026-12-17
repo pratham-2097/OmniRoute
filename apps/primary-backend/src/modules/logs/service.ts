@@ -40,14 +40,12 @@ export abstract class LogsService {
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
     });
     return {
-      rows: rows
-        .slice(0, 50)
-        .map((row) => ({
-          ...UsageService.dto(row),
-          provider: row.modelProviderMapping?.provider.slug ?? null,
-          attemptDetails: row.attemptDetails,
-          gatewayHeaders: row.gatewayHeaders,
-        })),
+      rows: rows.slice(0, 50).map((row) => ({
+        ...UsageService.dto(row),
+        provider: row.modelProviderMapping?.provider.slug ?? null,
+        attemptDetails: row.attemptDetails,
+        gatewayHeaders: row.gatewayHeaders,
+      })),
       nextCursor: rows.length > 50 ? rows[49]!.id : null,
     };
   }

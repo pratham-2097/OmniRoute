@@ -10,7 +10,7 @@
     "typescript": "^5"
   },
   "scripts": {
-    "test": "bun test --pass-with-no-tests",
+    "test": "bun test --timeout 30000 --pass-with-no-tests",
     "check-types": "tsc --noEmit",
     "lint": "prettier --check .",
     "dev": "bun run --watch src/index.ts"

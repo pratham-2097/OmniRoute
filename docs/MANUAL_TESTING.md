@@ -73,7 +73,48 @@ In Postman, Insomnia or another GUI HTTP client:
 ## 9. Admin checks (after the bootstrap)
 1. Open Dashboard as the admin account. Expected: the provider-health card shows provider and breaker states.
 2. Open Credits. Expected: the grant form is visible for admins only.
-3. Open Providers and Catalog (after the UI work). Expected: you can add a provider key and see models; keys show only the last four characters.
+3. Open Providers and Catalog. Expected: you can add a provider key and see models; keys show only the last four characters.
 
 ## Current setup limits
-The current GUI uses Dashboard and Usage, not the planned Activity/Logs redesign. Providers and Catalog pages are still pending. An existing bootstrap account keeps its existing password and does not get a new credentials file. Newly created accounts get the private file; no password-change screen exists yet. Do not reset an existing password just to create the file.
+The original Dashboard and Usage UI remains in use. Providers, Catalog, Logs and Settings use the existing component style. The Activity redesign is deferred. An existing bootstrap account keeps its existing password and does not get a new credentials file. Newly created accounts get the private file; no password-change screen exists yet. Do not reset an existing password just to create the file.
+
+
+## 10. Providers and catalog
+1. As an admin, open /providers. Add a key using the dialog.
+   Expected: only the last four characters appear after saving. Never share the key or screenshots of the entry field.
+2. Disable and re-enable the provider.
+   Expected: the state persists after refresh.
+3. Open /admin/catalog. Select a model, provider or mapping to edit its record JSON. Prices use dollar strings per million tokens.
+   Expected: saving a valid record updates the catalog. Referenced history prevents destructive mapping deletion.
+4. Unverified provider presets stay disabled. GitHub Models is retired and unavailable.
+
+## 11. Local inference and free preference
+1. Start Ollama with an installed model. Set the seeded Ollama provider base URL to your local endpoint in Catalog.
+2. Send POST /admin/providers/PROVIDER_ID/refresh-models in a GUI HTTP client using your admin auth cookie.
+   Expected: installed models appear in the catalog. In Docker use host.docker.internal instead of localhost.
+3. Send the chat from section 7 using ollama/YOUR_INSTALLED_MODEL.
+   Expected: HTTP 200, a recorded request, zero cost and no provider key requirement.
+4. For an eligible free hosted mapping, add x-omniroute-prefer: free in the GUI client.
+   Expected: healthy free mappings precede paid mappings. Paid fallback uses its configured price.
+
+## 12. Logs
+1. Open /logs after the mock JSON and SSE calls from section 7.
+   Expected: request rows and page-volume histogram.
+2. Set model, provider, status or free/paid filters. Copy the URL into a new tab.
+   Expected: filters persist and show only your matching rows.
+3. Open Details.
+   Expected: tokens, cost, latency, available gateway headers and attempt details. Older rows explicitly show missing attempt metadata. Recordings appear only when opted in and still within TTL.
+4. Open Attempts and Sessions.
+   Expected: recorded upstream attempts and per-key summaries for the current page.
+
+## 13. Export and delete
+1. Open /settings and download the export.
+   Expected: only your conversations and ledger, with active opt-in recordings. No provider or API key secrets.
+2. Test deletion only on a disposable account. Enter an incorrect password.
+   Expected: refusal. Correct password plus confirmation permanently removes that account and its rows.
+3. Sign in again with the deleted account.
+   Expected: login fails.
+
+## 14. Error reference
+1. Send a gateway call without a key, or with an unknown model using a valid key.
+   Expected: a documented gateway error with an omniroute.docs reference to docs/errors.md.

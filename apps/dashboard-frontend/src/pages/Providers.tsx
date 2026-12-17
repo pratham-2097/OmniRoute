@@ -112,6 +112,20 @@ export function Providers() {
                       </p>
                     ))}
                   <div className="flex gap-2">
+                    {p.slug === "ollama" && (
+                      <Button
+                        disabled={busy}
+                        onClick={() =>
+                          save(() =>
+                            client.admin
+                              .providers({ id })
+                              ["refresh-models"].post(),
+                          )
+                        }
+                      >
+                        Refresh models
+                      </Button>
+                    )}
                     <Button
                       onClick={() => {
                         setError("");
