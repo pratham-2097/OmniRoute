@@ -33,3 +33,5 @@ With the isolated test database migrated and test env configured, run `bun run t
 For manual live verification only, set `OMNIROUTE_SMOKE_URL` to your gateway origin, `OMNIROUTE_SMOKE_API_KEY` to your key, and `OMNIROUTE_SMOKE_MODELS` to a JSON object mapping `openai`, `anthropic`, `gemini`, `mistral` to enabled catalog slugs. Then run `bun run scripts/smoke-providers.ts`. Provider credentials stay in the gateway; this script makes one short billable request per provider and prints only status, request ID and cost. It is never run by CI. No live provider verification has been performed for this batch.
 
 Current scope and evidence: [task list](docs/TASKS.md), [specification](docs/SPEC.md), [claim status](docs/LINKEDIN_PARITY.md). Historical learning notes are in [docs/learning](docs/learning/).
+
+Per-key RPM limits can be set with `PATCH /api-keys/:id` (`rpmLimit`: positive integer or null). A 60-second auth cache is invalidated on admin key changes; rate-limit responses include `retry-after` up to 60 seconds. Redis outages fall back to database authentication and bypass RPM protection; account credit checks remain atomic in Postgres.

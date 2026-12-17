@@ -284,7 +284,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 
 ## M2: Production hardening
 
-### [ ] M2-01 Redis key cache and per-key rate limits
+### [x] M2-01 Redis key cache and per-key rate limits
 - **Goal:** keep Postgres off the hot path for auth; protect upstream quotas.
 - **Files:** `apps/api-backend/src/lib/auth.ts`, new `apps/api-backend/src/lib/ratelimit.ts` + tests, `apps/primary-backend/src/modules/apiKeys/service.ts` (invalidate on disable/delete/patch), migration for `ApiKey.rpmLimit`.
 - **Notes:** cache `apikey:{hash}` → JSON (60 s TTL), delete on change and publish an invalidation message; sliding or fixed window per key; 429 with `retry-after` ≤ 60 in the endpoint's format.

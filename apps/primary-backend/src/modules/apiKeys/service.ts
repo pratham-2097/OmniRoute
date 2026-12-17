@@ -1,6 +1,6 @@
 import { prisma } from "db";
 
-import { generateApiKey, hashApiKey } from "shared";
+import { generateApiKey, hashApiKey, invalidateApiKey } from "shared";
 
 export abstract class ApiKeyService {
   static async createApiKey(
@@ -41,6 +41,7 @@ export abstract class ApiKeyService {
       creditsConsumed: apiKey.creditsConsumed.toString(),
       lastUsed: apiKey.lastUsed,
       disabled: apiKey.disabled,
+      rpmLimit: apiKey.rpmLimit,
       recordingEnabled: apiKey.recordingEnabled,
       recordingTtlHours: apiKey.recordingTtlHours,
     }));
@@ -51,7 +52,7 @@ export abstract class ApiKeyService {
     userId: number,
     disabled: boolean,
   ) {
-    await prisma.apiKey.update({
+    const key = await prisma.apiKey.update({
       where: {
         id: apiKeyId,
         userId,
@@ -60,10 +61,11 @@ export abstract class ApiKeyService {
         disabled,
       },
     });
+    await invalidateApiKey(key.keyHash);
   }
 
   static async delete(id: number, userId: number) {
-    await prisma.apiKey.update({
+    const key = await prisma.apiKey.update({
       where: {
         id,
         userId,
@@ -73,5 +75,6 @@ export abstract class ApiKeyService {
         deletedAt: new Date(),
       },
     });
+    await invalidateApiKey(key.keyHash);
   }
 }

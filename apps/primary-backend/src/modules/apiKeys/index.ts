@@ -1,3 +1,4 @@
+import { invalidateApiKey } from "shared";
 import { prisma } from "db";
 import { authPlugin } from "../../middleware";
 import { Prisma } from "../../../../../packages/db/generated/prisma/client";
@@ -111,6 +112,12 @@ export const app = new Elysia({
         where: { id: Number(params.id), userId, deleted: false },
         data: body,
       });
+      if (result.count) {
+        const key = await prisma.apiKey.findUniqueOrThrow({
+          where: { id: Number(params.id) },
+        });
+        await invalidateApiKey(key.keyHash);
+      }
       return result.count
         ? { message: "Key settings updated" }
         : status(404, { message: "Key not found" });
@@ -118,6 +125,7 @@ export const app = new Elysia({
     {
       params: t.Object({ id: t.String({ pattern: "^[1-9][0-9]*$" }) }),
       body: t.Object({
+        rpmLimit: t.Optional(t.Union([t.Null(), t.Integer({ minimum: 1 })])),
         recordingEnabled: t.Optional(t.Boolean()),
         recordingTtlHours: t.Optional(t.Integer({ minimum: 1, maximum: 8760 })),
       }),

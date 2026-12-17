@@ -5,7 +5,7 @@ import { testDatabaseUrl } from "../../../packages/testkit/src/db";
 testDatabaseUrl();
 const { app } = await import("./app");
 const { prisma } = await import("db");
-const { generateApiKey, hashApiKey } = await import("shared");
+const { generateApiKey, hashApiKey, invalidateApiKey } = await import("shared");
 test("public health/readiness and protected models enforce hashed-key status", async () => {
   expect(
     (await app.handle(new Request("http://example.com/healthz"))).status,
@@ -106,10 +106,12 @@ test("public health/readiness and protected models enforce hashed-key status", a
     where: { id: key.id },
     data: { disabled: true },
   });
+  await invalidateApiKey(hashApiKey(secret));
   expect((await request({ "x-api-key": secret })).status).toBe(401);
   await prisma.apiKey.update({
     where: { id: key.id },
     data: { disabled: false, deleted: true },
   });
+  await invalidateApiKey(hashApiKey(secret));
   expect((await request({ "x-api-key": secret })).status).toBe(401);
 });

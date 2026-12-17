@@ -44,6 +44,7 @@ export namespace ApiKeyModel {
         creditsConsumed: t.String(),
         lastUsed: t.Nullable(t.Date()),
         disabled: t.Boolean(),
+        rpmLimit: t.Union([t.Null(), t.Integer()]),
         recordingEnabled: t.Boolean(),
         recordingTtlHours: t.Number(),
       }),

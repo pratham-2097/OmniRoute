@@ -1,9 +1,5 @@
-import type {
-  ApiKey,
-  User,
-} from "../../../../packages/db/generated/prisma/client";
 export interface GatewayContext {
-  apiKey: ApiKey;
-  user: User;
+  apiKey: { id: number; rpmLimit: number | null };
+  user: { id: number };
   requestId: string;
 }
