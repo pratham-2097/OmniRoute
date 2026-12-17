@@ -305,12 +305,13 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: oversized body → 413; admin responses carry the security headers; a log line for a request contains `request_id` and no `messages` field.
 - **Depends on:** M2-01.
 
-### [ ] M2-04 Event stream and worker
+### [x] M2-04 Event stream and worker
 - **Goal:** move non-billing side effects off the hot path (logging fails open).
 - **Files:** new `packages/shared/src/events.ts` (event types + `publish()` via `XADD omniroute:events`), `apps/api-backend/src/metering/settle.ts`, `apps/worker/src/{index,consumer}.ts`, `apps/worker/src/jobs/orphan-reserves.ts` + tests.
 - **Notes:** consumer group `workers`, `XREADGROUP` with block, `XACK` after handling, retry pending entries with `XAUTOCLAIM` [verify ioredis method names]. Events now: `request.completed`. Jobs: purge recordings (from M1-10), orphan-reserve sweeper (§9). If Redis is down at publish time, log and drop analytics events (billing already committed in Postgres).
 - **Acceptance:** tests: an event published is consumed once and acked; a consumer crash leaves it pending and a second consumer claims it; orphan RESERVE older than the threshold gets settled and an audit-style log line written.
 - **Depends on:** M2-03.
+- **Verified:** reused Bun 1.3.9 RedisClient.send (installed bun-types/redis.d.ts), not ioredis. Integration tests confirm XREADGROUP returns a stream-name object and XAUTOCLAIM returns an array. Orphan review is recorded in ledger notes and an ADMIN_ACTION log; hash-chained audit storage belongs to M5-07.
 
 ### [ ] M2-05 Admin catalog API and admin page
 - **Goal:** models, providers, mappings and prices are editable without seeds.

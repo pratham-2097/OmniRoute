@@ -1,3 +1,4 @@
+import { publish } from "shared";
 import { prisma } from "db";
 import type {
   GatewayRequest,
@@ -28,7 +29,11 @@ export interface Settlement {
   attempts: number;
 }
 export async function settle(value: Settlement) {
-  return prisma.$transaction(async (tx) => {
+  const committed = await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: value.userId },
+      data: { credits: { increment: 0n } },
+    });
     const idempotencyKey = `settle:${value.request.requestId}`;
     if (await tx.creditLedger.findUnique({ where: { idempotencyKey } })) return;
     const balance = await tx.user.update({
@@ -81,5 +86,15 @@ export async function settle(value: Settlement) {
         lastUsed: new Date(),
       },
     });
+    return true;
   });
+  if (committed)
+    await publish({
+      type: "request.completed",
+      requestId: value.request.requestId,
+      userId: value.userId,
+      apiKeyId: value.apiKeyId,
+      costMicros: value.cost.toString(),
+      httpStatus: value.httpStatus,
+    });
 }

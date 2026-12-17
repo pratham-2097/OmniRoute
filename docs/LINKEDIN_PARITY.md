@@ -91,3 +91,5 @@ Things not to claim, even after M7:
 M1-12: owner-scoped usage list, summary and decrypted recording detail pass API tests, including history after key deletion. Dashboard spend and Usage pages use these APIs; browser walkthrough remains manual.
 
 M1-13: `tests/e2e/parity.test.ts` proves one key across four mock upstreams (JSON/SSE), cookie flags, exact charges and reconciled ledger, priority/fallback, owner recording retrieval, deleted-key 401 with retained history, and both OpenAPI documents. Live smoke is manual and has not been run. Production, circuit-breaker, concurrency and SDK conformance claims remain pending their listed milestones.
+
+M2-01–M2-04: focused tests prove key-cache invalidation/RPM, breaker opening and probe recovery, timeout fallback, safe request logs/body limits/admin headers/draining, stream acknowledgement/reclaim and conservative orphan settlement. Production-grade and concurrency claims remain pending M2-06/M2-07 and live verification.
