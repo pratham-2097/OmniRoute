@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "shared/brand";
 import { useElysiaClient } from "@/providers/Eden";
 import { useMutation } from "@tanstack/react-query";
 import { useRef } from "react";
@@ -50,7 +51,7 @@ export function Signup() {
       return response.data;
     },
     onSuccess: () => {
-      setTimeout(() => navigate("/dashboard"), 1500);
+      navigate("/signin?created=1");
     },
   });
 
@@ -97,7 +98,7 @@ export function Signup() {
             <Zap className="size-4 text-primary" />
           </div>
           <span className="text-lg font-semibold tracking-tight text-foreground">
-            OpenRouter
+            {PRODUCT_NAME}
           </span>
         </div>
 
