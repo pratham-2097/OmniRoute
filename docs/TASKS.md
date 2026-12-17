@@ -6,6 +6,7 @@ How to use this file (Codex):
 - When done, change `[ ]` to `[x]` in the task commit and list its short SHA in the batch report. If blocked, leave `[ ]` and add a line `BLOCKED: <reason>` under the task. If a **[verify]** item fails, add `VERIFY-FAILED: <what you found>` and stop.
 - Acceptance commands assume the repo root, Bun 1.3.9, and `docker compose -f deploy/docker-compose.dev.yml up -d` running (after M0-03).
 - Spec references like §9 point to `docs/SPEC.md`.
+- Owner rule: acceptance criteria override conflicting speed rules. Note the exception in the task commit body and continue without asking.
 - Speed mode overrides full-suite acceptance commands: no local `bun run ci`, full suites, lint or builds. Stop on push authentication errors; never change credentials or git config. No co-author trailers or watermark text. One short batch report; include a Conductor note only if truly needed.
 
 Milestones:
@@ -323,7 +324,8 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: member → 403; admin creates a mapping and the gateway routes to it within one request after the version bump; `"0.05"` $/MTok stores `50000`.
 - **Depends on:** M2-01.
 
-### [ ] M2-06 Dockerfiles and one-command Compose
+### [x] M2-06 Dockerfiles and one-command Compose
+- Evidence: full Compose build/start, readiness/admin/dashboard/assets HTTP 200, application UID 1000 and mock JSON/SSE checks pass. Accepted speed-mode exception: Docker build/runtime proof.
 - **Goal:** `docker compose up` runs the whole stack locally (and the same images deploy to a VM with Neon as `DATABASE_URL`).
 - **Files:** new `deploy/Dockerfile.bun` (multi-stage, targets `gateway`, `admin`, `dashboard`, `worker`, `migrate`, `mock-upstream`), new `docker-compose.yml`, new `.dockerignore`, new `docs/deploy.md`.
 - **Notes:** base image `oven/bun:1.3.9` [verify tag exists]; non-root user; `bun install --frozen-lockfile --production` in the runtime stage; healthchecks; compose per §17 (postgres, redis, migrate, gateway, admin, dashboard, worker; ClickHouse/Jaeger added in M7). `docs/deploy.md` covers Neon (`DATABASE_URL` with `sslmode=require`) and secrets via env.

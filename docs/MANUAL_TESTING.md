@@ -61,7 +61,7 @@ In Postman, Insomnia or another GUI HTTP client:
 4. Send.
    Expected: HTTP 200, an assistant response, and response headers containing `x-omniroute-request-id` and `x-omniroute-cost-micros`.
 5. Refresh Usage.
-   Expected: a row showing model, tokens, cost and status. Details show a transcript only if recording was enabled before the request.
+   Expected: a row showing model, tokens, cost and status. The development mock reports 10 input / 5 output tokens and fixture prices charge 1 micro-dollar per call. Details show a transcript only if recording was enabled before the request.
 6. Repeat with `"stream": true`.
    Expected: SSE output; usage and the charge appear after completion.
 
@@ -74,3 +74,6 @@ In Postman, Insomnia or another GUI HTTP client:
 1. Open Dashboard as the admin account. Expected: the provider-health card shows provider and breaker states.
 2. Open Credits. Expected: the grant form is visible for admins only.
 3. Open Providers and Catalog (after the UI work). Expected: you can add a provider key and see models; keys show only the last four characters.
+
+## Current setup limits
+The current GUI uses Dashboard and Usage, not the planned Activity/Logs redesign. Providers and Catalog pages are still pending. An existing bootstrap account keeps its existing password and does not get a new credentials file. Newly created accounts get the private file; no password-change screen exists yet. Do not reset an existing password just to create the file.

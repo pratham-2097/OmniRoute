@@ -3,7 +3,7 @@ import { sseResponse } from "./mock-upstream";
 if (process.env.NODE_ENV === "production")
   throw new Error("Mock upstream refuses production");
 Bun.serve({
-  hostname: "127.0.0.1",
+  hostname: process.env.MOCK_UPSTREAM_HOST ?? "127.0.0.1",
   port: 4010,
   fetch: async (request) => {
     if (new URL(request.url).pathname === "/healthz")

@@ -163,6 +163,10 @@ If blocked: leave the task unchecked, add `BLOCKED: <reason>` under it, and repo
 
 Commit rules (repo owner's rule, also in CLAUDE.md): never add assistant `Co-authored-by:` trailers or watermark text such as "Generated with", "Created by Codex/Claude", robot emoji, or AI tool attribution to commits or code comments. Commit as the configured git user only. Keep messages plain: `<type>(<scope>): <ID> <summary>`.
 
+## Acceptance exceptions
+
+The owner authorizes task acceptance criteria to override conflicting speed-mode rules. Run the required check, record the exception in the commit body, and continue without asking.
+
 ## Batch mode
 
 When Pratham gives a task range:
