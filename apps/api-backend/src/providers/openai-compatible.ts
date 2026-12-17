@@ -61,7 +61,8 @@ export class OpenAICompatibleAdapter implements ProviderAdapter {
   ): Promise<AdapterResult> {
     if (!isRecord(req.json)) throw new Error("Invalid request object");
     const headers = upstreamHeaders(req.headers);
-    headers.set("authorization", `Bearer ${target.credential.secret}`);
+    if (!target.local)
+      headers.set("authorization", `Bearer ${target.credential.secret}`);
     const body: Record<string, unknown> = {
       ...req.json,
       model: target.upstreamModelId,

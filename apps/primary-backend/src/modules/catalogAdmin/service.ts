@@ -1,3 +1,4 @@
+import { validateBaseUrl } from "./base-url";
 import { prisma } from "db";
 import { sharedRedis } from "shared";
 import type { CatalogModel } from "./models";
@@ -70,7 +71,15 @@ export abstract class CatalogService {
         : prisma.model.update({ where: { id }, data: body }),
     );
   }
-  static provider(body: CatalogModel.Provider, id?: number) {
+  static async provider(body: CatalogModel.Provider, id?: number) {
+    const existing = id
+      ? await prisma.provider.findUnique({ where: { id } })
+      : null;
+    const local =
+      existing?.slug === "ollama" &&
+      (existing.freeTier as { kind?: string } | null)?.kind === "local" &&
+      body.slug === "ollama";
+    await validateBaseUrl(body.baseUrl, local);
     const url = new URL(body.baseUrl);
     if (
       !["https:", "http:"].includes(url.protocol) ||

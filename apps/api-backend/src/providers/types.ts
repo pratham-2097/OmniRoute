@@ -1,5 +1,6 @@
 import type { ApiFormat, ProviderKind } from "db";
 export interface UpstreamTarget {
+  local?: boolean;
   mappingId: number;
   providerId: number;
   providerSlug: string;

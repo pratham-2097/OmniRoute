@@ -82,5 +82,17 @@
       "checkedAt": "2026-12-17"
     },
     "models": []
+  },
+  {
+    "slug": "ollama",
+    "baseUrl": "http://localhost:11434/v1",
+    "envKey": null,
+    "freeTier": {
+      "kind": "local",
+      "limitsNote": "Uses installed local models; no provider key.",
+      "sourceUrl": "https://docs.ollama.com/api/openai-compatibility",
+      "checkedAt": "2026-12-17"
+    },
+    "models": []
   }
 ]

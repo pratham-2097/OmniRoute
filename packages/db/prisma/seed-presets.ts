@@ -3,6 +3,9 @@ import presets from "./provider-presets.json";
 export async function seedPresets() {
   for (const preset of presets) {
     if (!preset.baseUrl) continue;
+    if (preset.slug === "ollama") {
+      /* Models are refreshed from the local server. */
+    }
     const verified = !preset.freeTier.limitsNote.includes("[unverified]");
     const provider = await prisma.provider.upsert({
       where: { slug: preset.slug },

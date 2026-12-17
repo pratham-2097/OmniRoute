@@ -149,8 +149,15 @@ export async function route(
   };
   const prepared = await Promise.all(
     candidates.map(async (mapping) => {
+      const local =
+        mapping.provider.slug === "ollama" &&
+        (mapping.provider.freeTier as { kind?: string } | null)?.kind ===
+          "local";
       const credentials = await Promise.all(
-        (await credentialsFor(mapping.providerId)).map(async (credential) => ({
+        (local
+          ? [{ id: "local-" + mapping.providerId, priority: 100 }]
+          : await credentialsFor(mapping.providerId)
+        ).map(async (credential) => ({
           credential,
           state: await breakerState(credential.id),
         })),
@@ -188,7 +195,13 @@ export async function route(
           };
         let secret: string;
         try {
-          secret = await credentialSecret(credential);
+          secret = credential.id.startsWith("local-")
+            ? ""
+            : await credentialSecret(
+                credential as Awaited<
+                  ReturnType<typeof credentialsFor>
+                >[number],
+              );
         } catch {
           log("warn", "Provider credential unavailable", {
             request_id: req.requestId,
@@ -196,6 +209,7 @@ export async function route(
           continue;
         }
         const target: UpstreamTarget = {
+          local: credential.id.startsWith("local-"),
           mappingId: mapping.id,
           providerId: mapping.providerId,
           providerSlug: mapping.provider.slug,

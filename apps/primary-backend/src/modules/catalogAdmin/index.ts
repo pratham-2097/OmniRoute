@@ -1,3 +1,4 @@
+import { refreshLocal } from "./local";
 import { Elysia } from "elysia";
 import { prisma } from "db";
 import { requireAdmin } from "../../middleware";
@@ -30,6 +31,11 @@ export const app = new Elysia({
   .get("/catalog", () => Service.list(), {
     response: { 200: Model.catalog, 401: Model.error, 403: Model.error },
   })
+  .post(
+    "/providers/:id/refresh-models",
+    ({ params }) => refreshLocal(Number(params.id)),
+    { params: Model.params, response },
+  )
   .post("/models", ({ body }) => Service.model(body), {
     body: Model.model,
     response,

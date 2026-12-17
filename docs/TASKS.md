@@ -371,7 +371,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests with mock upstreams: free mapping returns 429 with `retry-after: 3600` → next request skips it with no extra upstream call and is served by the paid mapping; after the TTL the free mapping is tried again; `prefer: free` serves from the free mapping when healthy; cost charged is 0 and the Conversation row has `costMicros = 0`.
 - **Depends on:** M2-02, M2-08.
 
-### [ ] M2-10 Local models (Ollama and other local OpenAI-compatible servers)
+### [x] M2-10 Local models (Ollama and other local OpenAI-compatible servers)
 - **Goal:** run completely free with a local model, with no keys.
 - **Files:** `apps/api-backend/src/providers/openai-compatible.ts` (small change), `provider-presets.json` entry, `docs/providers.md`, tests.
 - **Notes:**

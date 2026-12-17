@@ -16,3 +16,7 @@ Import configured preset keys with bun run scripts/providers-import-env.ts after
 The importer never prints key values. Paid prices remain owner-maintained in pricing.json.
 
 Send x-omniroute-prefer: free to order free mappings before paid mappings. Free 429 responses suppress the credential until Retry-After or next UTC midnight. Routing ignores the skip list when Redis is unavailable. Paid fallback uses catalog pricing.
+
+## Local models
+
+The Ollama preset uses http://localhost:11434/v1 without an Authorization header. An admin refreshes installed models with POST /admin/providers/:id/refresh-models. Unknown tool capability stays false. In Docker set the preset URL to http://host.docker.internal:11434/v1. Private endpoints require the seeded local preset; metadata endpoints remain rejected. A real local qwen3:4b-instruct chat passed through the gateway during M2-10 acceptance.
