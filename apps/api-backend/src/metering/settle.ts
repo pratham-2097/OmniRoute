@@ -52,6 +52,20 @@ export async function settle(value: Settlement) {
     });
     await tx.conversation.create({
       data: {
+        attemptDetails: value.request.attemptDetails,
+        gatewayHeaders: {
+          "x-omniroute-request-id": value.request.requestId,
+          ...(value.target
+            ? {
+                "x-omniroute-provider": value.target.providerSlug,
+                "x-omniroute-model": (value.request.json as { model: string })
+                  .model,
+              }
+            : {}),
+          ...(!value.request.stream
+            ? { "x-omniroute-cost-micros": value.cost.toString() }
+            : {}),
+        },
         id: value.request.requestId,
         userId: value.userId,
         apiKeyId: value.apiKeyId,

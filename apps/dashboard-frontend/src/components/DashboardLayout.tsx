@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 const navItems = [
+  { href: "/logs", label: "Logs", icon: LayoutDashboard },
   { href: "/settings", label: "Settings", icon: Key },
   { href: "/providers", label: "Providers", icon: Zap },
   { href: "/admin/catalog", label: "Catalog", icon: LayoutDashboard },

@@ -389,7 +389,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: export contains only the caller's rows; another user's export never includes them; delete removes conversations and recordings and keeps nothing readable; wrong password → 403.
 - **Depends on:** M1-10.
 
-### [ ] M2-12 Logs explorer (Requests, Attempts, Sessions)
+### [x] M2-12 Logs explorer (Requests, Attempts, Sessions)
 - **Goal:** debugging a request takes one click.
 - **Files:** `apps/dashboard-frontend/src/pages/Logs.tsx` (+ components), `apps/primary-backend/src/modules/logs/*`, tests.
 - **Notes:** three tabs: Requests, Attempts (one row per upstream call, with fallback reason) and Sessions (grouped by run id from M4 or by key until then). Histogram of requests over time above the table, filters (model, provider, status, free/paid), and a side sheet per row showing the provider waterfall, tokens, cost, latency, ttft and the `x-omniroute-*` headers. Keep the layout inspired by the OpenRouter logs page, not copied.

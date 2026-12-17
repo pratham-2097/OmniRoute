@@ -259,6 +259,13 @@ export async function route(
                   headers: result.headers,
                 })
               : result.response;
+          req.attemptDetails?.push({
+            provider: target.providerSlug,
+            model: target.upstreamModelId,
+            status: response.status,
+            latencyMs: Date.now() - started,
+            reason: response.ok ? "served" : "upstream_" + response.status,
+          });
           if (!response.ok) {
             if (mapping.isFree && response.status === 429) {
               await markFreeQuota(
@@ -320,6 +327,13 @@ export async function route(
               : {}),
           };
         } catch (error) {
+          req.attemptDetails?.push({
+            provider: target.providerSlug,
+            model: target.upstreamModelId,
+            status: 0,
+            latencyMs: Date.now() - started,
+            reason: "transport_or_timeout",
+          });
           firstController.abort(error);
           if (error instanceof TranslationError) {
             if (last?.body) void last.body.cancel().catch(() => {});

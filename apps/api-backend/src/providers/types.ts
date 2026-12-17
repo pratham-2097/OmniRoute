@@ -25,6 +25,13 @@ export interface NormalizedUsage {
   estimated: boolean;
 }
 export interface GatewayRequest {
+  attemptDetails?: {
+    provider: string;
+    model: string;
+    status: number;
+    latencyMs: number;
+    reason: string;
+  }[];
   preferFree?: boolean;
   requestId: string;
   endpoint:

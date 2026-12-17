@@ -159,6 +159,8 @@ model CreditLedger {
  @@index([type,createdAt])
 }
 model Conversation {
+ attemptDetails Json?
+ gatewayHeaders Json?
  id String @id @default(uuid())
  userId Int
  apiKeyId Int

@@ -17,6 +17,7 @@ export abstract class ChatService {
     apiKeyId: number,
   ): Promise<Response> {
     const req: GatewayRequest = {
+      attemptDetails: [],
       requestId,
       endpoint: "/v1/chat/completions",
       clientFormat: "OPENAI_CHAT",
