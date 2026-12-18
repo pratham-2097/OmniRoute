@@ -1,0 +1,23 @@
+{
+  "name": "count-tokens",
+  "client": "claude-code",
+  "endpoint": "/v1/messages/count_tokens",
+  "request": {
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "x-claude-code-session-id": "fixture"
+    },
+    "bodyBase64": "eyJtb2RlbCI6ImZpeHR1cmUtbW9kZWwiLCJtZXNzYWdlcyI6W3sicm9sZSI6InVzZXIiLCJjb250ZW50IjoiZml4dHVyZSJ9XSwibWF4X3Rva2VucyI6MTZ9"
+  },
+  "upstream": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "bodyBase64": "eyJpbnB1dF90b2tlbnMiOjEyM30="
+  },
+  "expect": {
+    "status": 200,
+    "costMicros": "0"
+  }
+}

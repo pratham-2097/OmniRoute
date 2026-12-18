@@ -1,0 +1,23 @@
+{
+  "name": "cache-control",
+  "client": "claude-code",
+  "endpoint": "/v1/messages",
+  "request": {
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "x-claude-code-session-id": "fixture"
+    },
+    "bodyBase64": "eyJtb2RlbCI6ImZpeHR1cmUtbW9kZWwiLCJtZXNzYWdlcyI6W3sicm9sZSI6InVzZXIiLCJjb250ZW50IjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJmaXh0dXJlIiwiY2FjaGVfY29udHJvbCI6eyJ0eXBlIjoiZXBoZW1lcmFsIn19XX1dLCJtYXhfdG9rZW5zIjoxNiwic3lzdGVtIjpbeyJ0eXBlIjoidGV4dCIsInRleHQiOiJmaXh0dXJlIiwiY2FjaGVfY29udHJvbCI6eyJ0eXBlIjoiZXBoZW1lcmFsIn19XX0="
+  },
+  "upstream": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "bodyBase64": "eyJ0eXBlIjoibWVzc2FnZSIsImNvbnRlbnQiOltdLCJ1c2FnZSI6eyJpbnB1dF90b2tlbnMiOjEwLCJvdXRwdXRfdG9rZW5zIjo1fX0="
+  },
+  "expect": {
+    "status": 200,
+    "costMicros": "1"
+  }
+}

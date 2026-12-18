@@ -1,0 +1,24 @@
+{
+  "name": "kill-switch",
+  "client": "claude-code",
+  "endpoint": "/v1/messages",
+  "request": {
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "x-claude-code-session-id": "fixture"
+    },
+    "bodyBase64": "eyJtb2RlbCI6ImZpeHR1cmUtbW9kZWwiLCJtZXNzYWdlcyI6W3sicm9sZSI6InVzZXIiLCJjb250ZW50IjoiZml4dHVyZSJ9XSwibWF4X3Rva2VucyI6MTZ9"
+  },
+  "upstream": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "bodyBase64": "eyJ0eXBlIjoibWVzc2FnZSIsImNvbnRlbnQiOltdLCJ1c2FnZSI6eyJpbnB1dF90b2tlbnMiOjEwLCJvdXRwdXRfdG9rZW5zIjo1fX0="
+  },
+  "expect": {
+    "status": 200,
+    "costMicros": "1"
+  },
+  "pending": "M4-02 adds the run kill switch"
+}

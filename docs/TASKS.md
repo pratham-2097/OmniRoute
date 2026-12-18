@@ -458,7 +458,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** `bun run conformance` runs and reports `N passed`; recorder unit test shows auth headers absent from a written fixture.
 - **Depends on:** M3-02, M3-05.
 
-### [ ] M3-08 Claude Code conformance fixtures
+### [x] M3-08 Claude Code conformance fixtures
 - **Goal:** prove the protocol rules for Claude Code.
 - **Files:** `conformance/fixtures/claude-code/*.json` (≥ 8), `docs/clients/claude-code.md`.
 - **Notes:** cases: non-stream; stream with thinking + tool_use; `cache_control` on system and messages; multiple `anthropic-beta` values; subagent headers present; hint headers present and absent; upstream 400 pass-through; upstream 429 with `retry-after` pass-through; gateway kill (added in M4, mark `pending` until then); count_tokens. Hand-built from the documented shapes first; replace with recorded ones from Pratham's real sessions via the recorder (scrubbed) when available.

@@ -101,6 +101,13 @@ try {
         }),
       );
       assert.equal(response.status, fixture.expect.status);
+      for (const name of ["retry-after", "request-id"]) {
+        if (fixture.upstream.headers[name])
+          assert.equal(
+            response.headers.get(name),
+            fixture.upstream.headers[name],
+          );
+      }
       const received = new Uint8Array(await response.arrayBuffer());
       assert.deepEqual(received, new Uint8Array(upstreamBytes));
       if (kind === "ANTHROPIC") {
