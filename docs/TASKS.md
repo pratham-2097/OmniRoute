@@ -444,7 +444,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests with a recorded-style Responses SSE fixture: event order unchanged; usage billed from `response.completed`; function-call argument deltas pass through.
 - **Depends on:** M3-01.
 
-### [ ] M3-06 `/v1/messages` translation for non-Claude-Code clients
+### [x] M3-06 `/v1/messages` translation for non-Claude-Code clients
 - **Goal:** pi and SDKs using the Anthropic format can reach non-Anthropic models.
 - **Files:** `apps/api-backend/src/translate/{anthropic-request-to-openai,openai-stream-to-anthropic}.ts` + tests, `apps/api-backend/src/modules/messages/service.ts`.
 - **Notes:** only when the client is **not** Claude Code and the resolved provider is not Anthropic. Emit valid Anthropic SSE event order (§6). Claude Code requests never take this path.

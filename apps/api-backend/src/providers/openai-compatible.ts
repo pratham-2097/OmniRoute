@@ -23,7 +23,7 @@ const tokens = (value: unknown): number | null =>
 export class OpenAICompatibleAdapter implements ProviderAdapter {
   readonly nativeFormat = "OPENAI_CHAT" as const;
   constructor(readonly kind: ProviderKind = "OPENAI") {}
-  supports(format: ApiFormat) {
+  supports(format: ApiFormat): boolean {
     return format === "OPENAI_CHAT";
   }
   classify(status: number, _headers: Headers) {

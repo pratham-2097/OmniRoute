@@ -6,20 +6,24 @@ import { rateLimit } from "./ratelimit";
 import type { GatewayContext } from "./context";
 export const authPlugin = new Elysia({ name: "gateway-key-auth" }).resolve(
   { as: "scoped" },
-  async ({ headers, set, status }) => {
+  async ({ headers, set, status, request }) => {
+    const native = new URL(request.url).pathname.startsWith("/v1/messages");
+    const errorBody = (code: string, type: string, message: string) =>
+      native
+        ? { type: "error", error: { type, message } }
+        : {
+            omniroute: errorDocs(code),
+            error: { message, type: "gateway_error", code },
+          };
     const requestId = String(set.headers["x-omniroute-request-id"]);
     const secret =
       headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1] ??
       headers["x-api-key"];
     const invalid = () =>
-      status(401, {
-        omniroute: errorDocs("invalid_api_key"),
-        error: {
-          message: "Invalid API key",
-          type: "gateway_error",
-          code: "invalid_api_key",
-        },
-      });
+      status(
+        401,
+        errorBody("invalid_api_key", "authentication_error", "Invalid API key"),
+      );
     if (!secret) return invalid();
     try {
       const hash = hashApiKey(secret);
@@ -52,26 +56,26 @@ export const authPlugin = new Elysia({ name: "gateway-key-auth" }).resolve(
       const retryAfter = await rateLimit(apiKey.id, apiKey.rpmLimit);
       if (retryAfter) {
         set.headers["retry-after"] = String(retryAfter);
-        return status(429, {
-          omniroute: errorDocs("rate_limited"),
-          error: {
-            message: "API key rate limit exceeded",
-            type: "gateway_error",
-            code: "rate_limited",
-          },
-        });
+        return status(
+          429,
+          errorBody(
+            "rate_limited",
+            "rate_limit_error",
+            "API key rate limit exceeded",
+          ),
+        );
       }
       return { apiKey, user, requestId } satisfies GatewayContext;
     } catch {
       log("error", "Gateway key lookup unavailable", { request_id: requestId });
-      return status(503, {
-        omniroute: errorDocs("gateway_unavailable"),
-        error: {
-          message: "Gateway authentication unavailable",
-          type: "gateway_error",
-          code: "gateway_unavailable",
-        },
-      });
+      return status(
+        503,
+        errorBody(
+          "gateway_unavailable",
+          "api_error",
+          "Gateway authentication unavailable",
+        ),
+      );
     }
   },
 );

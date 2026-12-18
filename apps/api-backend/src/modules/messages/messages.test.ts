@@ -222,3 +222,114 @@ test("Claude retries identical bytes with the next Anthropic credential and reje
     mock.stop();
   }
 });
+
+test("SDK Anthropic tool history translates to OpenAI and back to valid Anthropic SSE", async () => {
+  const frames = [
+    {
+      choices: [
+        {
+          delta: {
+            tool_calls: [
+              {
+                index: 0,
+                id: "call_fixture",
+                type: "function",
+                function: { name: "lookup", arguments: '{"q":' },
+              },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      choices: [
+        {
+          delta: {
+            tool_calls: [{ index: 0, function: { arguments: '"fixture"}' } }],
+          },
+          finish_reason: "tool_calls",
+        },
+      ],
+    },
+    { choices: [], usage: { prompt_tokens: 10, completion_tokens: 5 } },
+  ];
+  const sse =
+    frames.map((frame) => "data: " + JSON.stringify(frame) + "\n\n").join("") +
+    "data: [DONE]\n\n";
+  const mock = mockUpstream([sseResponse(sse)]);
+  try {
+    const f = await gatewayFixture(mock.url, "OPENAI_COMPATIBLE");
+    clearCatalogCache();
+    const response = await app.handle(
+      new Request("https://example.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": f.key, "x-omniroute-client": "sdk" },
+        body: JSON.stringify({
+          model: f.model.slug,
+          stream: true,
+          max_tokens: 32,
+          tools: [{ name: "lookup", input_schema: { type: "object" } }],
+          messages: [
+            {
+              role: "assistant",
+              content: [
+                {
+                  type: "tool_use",
+                  id: "previous",
+                  name: "lookup",
+                  input: { q: "old" },
+                },
+              ],
+            },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "tool_result",
+                  tool_use_id: "previous",
+                  content: "old result",
+                },
+              ],
+            },
+          ],
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    const output = await response.text();
+    const events = output
+      .split("\n")
+      .filter((line) => line.startsWith("data: "))
+      .map((line) => JSON.parse(line.slice(6)));
+    expect(events.map((e) => e.type)).toEqual([
+      "message_start",
+      "content_block_start",
+      "content_block_delta",
+      "content_block_stop",
+      "message_delta",
+      "message_stop",
+    ]);
+    expect(events[1].content_block).toEqual({
+      type: "tool_use",
+      id: "call_fixture",
+      name: "lookup",
+      input: {},
+    });
+    expect(events[2].delta).toEqual({
+      type: "input_json_delta",
+      partial_json: '{"q":"fixture"}',
+    });
+    expect(events[4].usage.output_tokens).toBe(5);
+    const upstream = JSON.parse(Buffer.from(mock.requests[0]!.body).toString());
+    expect(upstream.messages[0].tool_calls[0].function.arguments).toBe(
+      '{"q":"old"}',
+    );
+    expect(upstream.messages[1]).toMatchObject({
+      role: "tool",
+      tool_call_id: "previous",
+      content: "old result",
+    });
+  } finally {
+    mock.stop();
+  }
+});

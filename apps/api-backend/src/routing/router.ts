@@ -117,8 +117,10 @@ export async function route(
     .filter(
       (mapping) =>
         (req.clientFormat !== "ANTHROPIC_MESSAGES" ||
-          (mapping.provider.kind === "ANTHROPIC" &&
-            mapping.upstreamModelId === modelName)) &&
+          (mapping.provider.kind === "ANTHROPIC"
+            ? mapping.upstreamModelId === modelName
+            : (req.client ?? detectClient(req.headers)) !== "CLAUDE_CODE" &&
+              req.endpoint !== "/v1/messages/count_tokens")) &&
         mapping.enabled &&
         mapping.provider.enabled &&
         getAdapter(mapping.provider.kind, req.clientFormat)?.supports(
