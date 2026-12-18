@@ -89,19 +89,17 @@ export class AnthropicAdapter implements ProviderAdapter {
       const [client, copy] = upstream.body.tee();
       const usage = req.stream
         ? tapUsage(copy, this)
-        : new Response(copy)
-            .json()
-            .then(
-              (json) =>
-                this.usageFromJson(json) ?? {
-                  inputTokens: 0,
-                  outputTokens: 0,
-                  cacheReadTokens: 0,
-                  cacheWriteTokens: 0,
-                  reasoningTokens: 0,
-                  estimated: true,
-                },
-            );
+        : new Response(copy).json().then(
+            (json) =>
+              this.usageFromJson(json) ?? {
+                inputTokens: 0,
+                outputTokens: 0,
+                cacheReadTokens: 0,
+                cacheWriteTokens: 0,
+                reasoningTokens: 0,
+                estimated: true,
+              },
+          );
       return {
         kind: "translated",
         response: new Response(client, {
