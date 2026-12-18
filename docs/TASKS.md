@@ -415,7 +415,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Depends on:** M2-07.
 - **Verified:** Anthropic gateway protocol reference https://code.claude.com/docs/en/llm-gateway-protocol; claude-cli/ prefix confirmed in the installed Claude Code binary. Codex originator codex_cli_rs confirmed in https://github.com/openai/codex/blob/main/codex-rs/login/src/auth/default_client.rs. Explicit launcher hints work without native identity headers. Client migration applied to dev and test; header and adapter tests pass.
 
-### [ ] M3-02 `/v1/messages` byte-for-byte Anthropic passthrough
+### [x] M3-02 `/v1/messages` byte-for-byte Anthropic passthrough
 - **Goal:** Claude Code works through OmniRoute without losing caching or beta features.
 - **Files:** new `apps/api-backend/src/modules/messages/{index,models,service}.ts`, `apps/api-backend/src/providers/anthropic.ts` (passthrough path), `apps/api-backend/src/stream/tap.ts` + tests.
 - **Notes:** read `arrayBuffer()` once; parse a copy for `model`/`stream`/`max_tokens`; route to Anthropic mappings with `upstreamModelId === model`; forward bytes; `tee()` the response; tap collects usage (incl. cache tokens) and settles; provider errors returned unchanged (status, body, `retry-after`, `request-id`, `anthropic-ratelimit-*`); gateway-generated errors in Anthropic shape. No Ajv/TypeBox body validation that could reject unknown fields.

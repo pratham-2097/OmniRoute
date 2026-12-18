@@ -88,7 +88,10 @@ export async function route(
   timeouts?: Timeouts,
   beforeSend?: (target: UpstreamTarget) => Promise<void>,
 ): Promise<RoutingResult> {
-  if ((req.client ?? detectClient(req.headers)) === "CLAUDE_CODE")
+  if (
+    req.clientFormat !== "ANTHROPIC_MESSAGES" &&
+    (req.client ?? detectClient(req.headers)) === "CLAUDE_CODE"
+  )
     return {
       response: openAiError(
         400,
@@ -102,7 +105,8 @@ export async function route(
       response: openAiError(400, "invalid_request", "Expected a model name"),
       attempts: 0,
     };
-  const model = resolveModel(req.json.model, await catalog());
+  const modelName = req.json.model;
+  const model = resolveModel(modelName, await catalog());
   if (!model)
     return {
       response: openAiError(404, "model_not_found", "Unknown model"),
@@ -112,6 +116,9 @@ export async function route(
   const candidates = model.modelProviderMappings
     .filter(
       (mapping) =>
+        (req.clientFormat !== "ANTHROPIC_MESSAGES" ||
+          (mapping.provider.kind === "ANTHROPIC" &&
+            mapping.upstreamModelId === modelName)) &&
         mapping.enabled &&
         mapping.provider.enabled &&
         getAdapter(mapping.provider.kind)?.supports(req.clientFormat),

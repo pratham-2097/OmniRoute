@@ -1,0 +1,40 @@
+import { MessagesService } from "./service";
+import { Elysia } from "elysia";
+import { authPlugin } from "../../lib/auth";
+import { ChatService } from "../chat/service";
+import { isRecord } from "../../providers/http";
+import { anthropicError } from "shared";
+export const app = new Elysia({ prefix: "/v1/messages" }).use(authPlugin).post(
+  "/",
+  async ({ request, requestId, user, apiKey }) => {
+    const bytes = await request.arrayBuffer();
+    let json: unknown;
+    try {
+      json = JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+      return anthropicError(400, "invalid_request_error", "Expected JSON");
+    }
+    if (
+      !isRecord(json) ||
+      typeof json.model !== "string" ||
+      !Array.isArray(json.messages)
+    )
+      return anthropicError(
+        400,
+        "invalid_request_error",
+        "Expected model and messages",
+      );
+    return MessagesService.formatError(
+      await ChatService.complete(
+        json as { model: string; messages: unknown[]; stream?: boolean },
+        request,
+        bytes,
+        requestId,
+        user.id,
+        apiKey.id,
+        true,
+      ),
+    );
+  },
+  { parse: "none" },
+);

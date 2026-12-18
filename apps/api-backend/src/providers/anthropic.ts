@@ -1,3 +1,5 @@
+import { tapUsage } from "../stream/tap";
+import { assertNoBodyMutation } from "../protocol/rules";
 import type { ApiFormat } from "db";
 import type {
   AdapterResult,
@@ -29,7 +31,7 @@ export class AnthropicAdapter implements ProviderAdapter {
   readonly kind = "ANTHROPIC" as const;
   readonly nativeFormat = "ANTHROPIC_MESSAGES" as const;
   supports(format: ApiFormat) {
-    return format === "OPENAI_CHAT";
+    return format === "OPENAI_CHAT" || format === "ANTHROPIC_MESSAGES";
   }
   classify(status: number, _headers: Headers) {
     return classify(status);
@@ -64,10 +66,51 @@ export class AnthropicAdapter implements ProviderAdapter {
     target: UpstreamTarget,
     timeouts: Timeouts,
   ): Promise<AdapterResult> {
-    if (req.clientFormat !== "OPENAI_CHAT")
-      throw new TranslationError(
-        "Native Anthropic passthrough is not implemented yet",
+    if (req.clientFormat === "ANTHROPIC_MESSAGES") {
+      await assertNoBodyMutation(req.rawBody, req.rawBody);
+      const headers = upstreamHeaders(req.headers);
+      headers.set("x-api-key", target.credential.secret);
+      const upstream = await upstreamFetch(
+        target.baseUrl.replace(/\/$/, "") + req.endpoint,
+        req,
+        headers,
+        req.rawBody,
+        timeouts,
       );
+      const responseHeaders = clientHeaders(upstream.headers);
+      if (!upstream.ok || !upstream.body)
+        return {
+          kind: "passthrough",
+          response: new Response(upstream.body, {
+            status: upstream.status,
+            headers: responseHeaders,
+          }),
+        };
+      const [client, copy] = upstream.body.tee();
+      const usage = req.stream
+        ? tapUsage(copy, this)
+        : new Response(copy)
+            .json()
+            .then(
+              (json) =>
+                this.usageFromJson(json) ?? {
+                  inputTokens: 0,
+                  outputTokens: 0,
+                  cacheReadTokens: 0,
+                  cacheWriteTokens: 0,
+                  reasoningTokens: 0,
+                  estimated: true,
+                },
+            );
+      return {
+        kind: "translated",
+        response: new Response(client, {
+          status: upstream.status,
+          headers: responseHeaders,
+        }),
+        usage,
+      };
+    }
     const env = loadEnv(gatewayEnvSchema);
     const body = toAnthropic(
       req.json,

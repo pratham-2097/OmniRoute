@@ -17,13 +17,14 @@ export abstract class ChatService {
     requestId: string,
     userId: number,
     apiKeyId: number,
+    native = false,
   ): Promise<Response> {
     const req: GatewayRequest = {
       attemptDetails: [],
       client: detectClient(request.headers),
       requestId,
-      endpoint: "/v1/chat/completions",
-      clientFormat: "OPENAI_CHAT",
+      endpoint: native ? "/v1/messages" : "/v1/chat/completions",
+      clientFormat: native ? "ANTHROPIC_MESSAGES" : "OPENAI_CHAT",
       rawBody,
       json: body,
       headers: upstreamHeaders(request.headers),

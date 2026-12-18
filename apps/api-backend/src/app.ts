@@ -1,3 +1,4 @@
+import { app as messagesApp } from "./modules/messages";
 import { errorDocs } from "shared";
 import { accessLog, startRequest, oversized } from "shared";
 import { openapi } from "@elysiajs/openapi";
@@ -65,6 +66,7 @@ export function createApp(
       },
     )
     .use(modelsApp)
-    .use(chatApp);
+    .use(chatApp)
+    .use(messagesApp);
 }
 export const app = createApp();
