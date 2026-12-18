@@ -471,6 +471,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Notes:** cases: streaming text; function call with argument deltas; reasoning items present; upstream error pass-through; usage billing. `docs/clients/codex.md` uses the §18 config; it lists every **[verify]** item (`env_http_headers`, `wire_api = "chat"` status, headers Codex sends) and how Pratham checked it. Pratham records at least two real Codex sessions with the recorder and commits scrubbed fixtures.
 - **Acceptance:** `bun run conformance -- --client codex` all pass; the guide's config block is copy-pasteable.
 - **Depends on:** M3-07.
+- **BLOCKED:** Five hand-built Codex fixtures and the verified provider configuration pass mock conformance. Completion still requires Pratham to record and review at least two real Codex sessions. No enabled OpenAI credential exists in the dev database. Do not mark complete or start dependent M3-10 before that evidence is supplied.
 
 ### [ ] M3-10 pi + OpenAI SDK conformance, CI job
 - **Goal:** cover the remaining clients and run everything on every PR.

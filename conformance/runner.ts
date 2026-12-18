@@ -1,4 +1,6 @@
 import { strict as assert } from "node:assert";
+if (process.env.NODE_ENV === "production")
+  throw Error("Conformance refuses production");
 process.env.NODE_ENV = "test";
 const { resetDb } = await import("../packages/testkit/src/db");
 const { gatewayFixture, useFixtureKeys } =

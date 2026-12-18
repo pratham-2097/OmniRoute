@@ -1,0 +1,23 @@
+{
+  "name": "streaming-text",
+  "client": "codex",
+  "endpoint": "/v1/responses",
+  "request": {
+    "headers": {
+      "x-omniroute-client": "codex",
+      "originator": "codex_cli_rs"
+    },
+    "bodyBase64": "eyJtb2RlbCI6ImZpeHR1cmUtbW9kZWwiLCJpbnB1dCI6W3sicm9sZSI6InVzZXIiLCJjb250ZW50IjoiZml4dHVyZSJ9XSwic3RvcmUiOmZhbHNlLCJzdHJlYW0iOnRydWUsIm1heF9vdXRwdXRfdG9rZW5zIjoxNn0="
+  },
+  "upstream": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream"
+    },
+    "bodyBase64": "ZXZlbnQ6IHJlc3BvbnNlLmNyZWF0ZWQKZGF0YTogeyJ0eXBlIjoicmVzcG9uc2UuY3JlYXRlZCIsInJlc3BvbnNlIjp7ImlkIjoicmVzcF9maXh0dXJlIiwic3RhdHVzIjoiaW5fcHJvZ3Jlc3MifX0KCmV2ZW50OiByZXNwb25zZS5vdXRwdXRfdGV4dC5kZWx0YQpkYXRhOiB7InR5cGUiOiJyZXNwb25zZS5vdXRwdXRfdGV4dC5kZWx0YSIsIml0ZW1faWQiOiJtc2dfZml4dHVyZSIsIm91dHB1dF9pbmRleCI6MCwiY29udGVudF9pbmRleCI6MCwiZGVsdGEiOiJmaXh0dXJlIn0KCmV2ZW50OiByZXNwb25zZS5jb21wbGV0ZWQKZGF0YTogeyJ0eXBlIjoicmVzcG9uc2UuY29tcGxldGVkIiwicmVzcG9uc2UiOnsiaWQiOiJyZXNwX2ZpeHR1cmUiLCJzdGF0dXMiOiJjb21wbGV0ZWQiLCJ1c2FnZSI6eyJpbnB1dF90b2tlbnMiOjEwLCJvdXRwdXRfdG9rZW5zIjo1LCJpbnB1dF90b2tlbnNfZGV0YWlscyI6eyJjYWNoZWRfdG9rZW5zIjowfSwib3V0cHV0X3Rva2Vuc19kZXRhaWxzIjp7InJlYXNvbmluZ190b2tlbnMiOjB9fX19Cgo="
+  },
+  "expect": {
+    "status": 200,
+    "costMicros": "1"
+  }
+}

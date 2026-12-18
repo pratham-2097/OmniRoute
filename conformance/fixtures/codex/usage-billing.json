@@ -1,0 +1,23 @@
+{
+  "name": "usage-billing",
+  "client": "codex",
+  "endpoint": "/v1/responses",
+  "request": {
+    "headers": {
+      "x-omniroute-client": "codex",
+      "originator": "codex_cli_rs"
+    },
+    "bodyBase64": "eyJtb2RlbCI6ImZpeHR1cmUtbW9kZWwiLCJpbnB1dCI6ImZpeHR1cmUiLCJzdG9yZSI6ZmFsc2UsInN0cmVhbSI6ZmFsc2UsIm1heF9vdXRwdXRfdG9rZW5zIjoxNn0="
+  },
+  "upstream": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "bodyBase64": "eyJpZCI6InJlc3BfZml4dHVyZSIsInN0YXR1cyI6ImNvbXBsZXRlZCIsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6MTAsIm91dHB1dF90b2tlbnMiOjUsImlucHV0X3Rva2Vuc19kZXRhaWxzIjp7ImNhY2hlZF90b2tlbnMiOjB9LCJvdXRwdXRfdG9rZW5zX2RldGFpbHMiOnsicmVhc29uaW5nX3Rva2VucyI6MH19fQ=="
+  },
+  "expect": {
+    "status": 200,
+    "costMicros": "1"
+  }
+}

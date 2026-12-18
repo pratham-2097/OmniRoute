@@ -1,0 +1,23 @@
+{
+  "name": "upstream-error",
+  "client": "codex",
+  "endpoint": "/v1/responses",
+  "request": {
+    "headers": {
+      "x-omniroute-client": "codex",
+      "originator": "codex_cli_rs"
+    },
+    "bodyBase64": "eyJtb2RlbCI6ImZpeHR1cmUtbW9kZWwiLCJpbnB1dCI6W3sicm9sZSI6InVzZXIiLCJjb250ZW50IjoiZml4dHVyZSJ9XSwic3RvcmUiOmZhbHNlLCJzdHJlYW0iOnRydWUsIm1heF9vdXRwdXRfdG9rZW5zIjoxNn0="
+  },
+  "upstream": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "bodyBase64": "eyJlcnJvciI6eyJ0eXBlIjoiaW52YWxpZF9yZXF1ZXN0X2Vycm9yIiwibWVzc2FnZSI6ImZpeHR1cmUifX0="
+  },
+  "expect": {
+    "status": 400,
+    "costMicros": "0"
+  }
+}
