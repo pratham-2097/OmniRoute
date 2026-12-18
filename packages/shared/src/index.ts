@@ -13,3 +13,5 @@ export * from "./http-lifecycle";
 export * from "./events";
 
 export { errorCatalog, errorDocs } from "./errors";
+
+export { conformanceEnvSchema } from "./env";

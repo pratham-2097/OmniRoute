@@ -16,7 +16,8 @@
     "providers:import-env": "bun run --cwd packages/db scripts/import-provider-keys.ts",
     "keys:rotate": "bun run --cwd packages/db scripts/rotate-master-key.ts",
     "test:parity": "bun test tests/e2e/parity.test.ts scripts/smoke-providers.test.ts",
-    "docs:errors": "bun run scripts/docs-errors.ts"
+    "docs:errors": "bun run scripts/docs-errors.ts",
+    "conformance": "bun run conformance/runner.ts"
   },
   "devDependencies": {
     "prettier": "^3.7.4",

@@ -62,3 +62,8 @@ export const gatewayEnvSchema = Type.Object({
   DATABASE_URL: Type.String({ minLength: 1 }),
   GATEWAY_PORT: port(4000),
 });
+
+export const conformanceEnvSchema = Type.Object({
+  CONFORMANCE_RECORD_DIR: Type.Optional(Type.String({ minLength: 1 })),
+  NODE_ENV: Type.Optional(Type.String()),
+});

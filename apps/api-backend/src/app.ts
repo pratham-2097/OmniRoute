@@ -1,3 +1,4 @@
+import { assertRecorderConfig } from "../../../conformance/recorder";
 import { app as responsesApp } from "./modules/responses";
 import { app as messagesApp } from "./modules/messages";
 import { errorDocs } from "shared";
@@ -11,6 +12,7 @@ import { app as modelsApp } from "./modules/models";
 export function createApp(
   openapiPublic = loadEnv(gatewayEnvSchema).OPENAPI_PUBLIC,
 ) {
+  assertRecorderConfig();
   return new Elysia()
     .use(
       openapi({

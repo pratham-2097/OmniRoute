@@ -451,7 +451,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** golden tests: Anthropic-format tool-use request → OpenAI upstream → Anthropic SSE with correct `content_block_*` and `message_delta.usage`; a request with `x-claude-code-session-id` for a non-Anthropic model → 404 (never translated).
 - **Depends on:** M3-04.
 
-### [ ] M3-07 Conformance harness and fixture recorder
+### [x] M3-07 Conformance harness and fixture recorder
 - **Goal:** a published, repeatable suite (harness engineering for the gateway itself).
 - **Files:** new `conformance/README.md`, `conformance/fixture.schema.json`, `conformance/runner.ts`, `conformance/recorder.ts`, root `package.json` (`conformance`), `packages/testkit/src/mock-upstream.ts` (replay mode).
 - **Notes:** fixture = `{ name, client, endpoint, request: {headers, bodyBase64}, upstream: {status, headers, bodyBase64 | sseEvents[]}, expect: {...} }`. Runner boots the gateway against a mock upstream that replays the fixture and checks: body hash equality (Anthropic), header equality for listed headers, client-received SSE equals upstream SSE (passthrough) or matches expected events (translation), status/body pass-through for errors, billed usage. Recorder: a dev-only flag `CONFORMANCE_RECORD_DIR` that writes fixtures from real traffic with **secrets scrubbed** (auth headers removed; Agent Guard detectors once M5 lands; until then a key-pattern scrubber) — off by default, refuses to start when `NODE_ENV=production`.

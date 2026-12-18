@@ -971,6 +971,7 @@ TTL toDateTime(ts) + INTERVAL 180 DAY;
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | gateway, admin, worker | no | – | tracing off when unset |
 | `OTEL_SERVICE_NAME` | same | no | per app | |
 | `LOG_LEVEL` | all | no | `info` | |
+| `CONFORMANCE_RECORD_DIR` | gateway | no | unset | Dev-only scrubbed protocol fixture recording; refuses production |
 | `OPENAPI_PUBLIC` | gateway, admin | no | gateway `true`, admin `false` | serve OpenAPI docs (M1-11) |
 | `CONFORMANCE_RECORD_DIR` | gateway (dev only) | no | – | enables the fixture recorder; refused when `NODE_ENV=production` (M3-07) |
 | `OMNIROUTE_CONTROL_MODEL` | CLI | no | – | model used by `omniroute ask` (M4-10) |

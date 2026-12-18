@@ -1,3 +1,4 @@
+import { recordUpstream } from "../../../../conformance/recorder";
 import type { GatewayRequest, Timeouts } from "./types";
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -23,7 +24,7 @@ export async function upstreamFetch(
     timeouts.firstByteMs,
   );
   try {
-    return await fetch(url, {
+    const response = await fetch(url, {
       method: "POST",
       headers,
       body,
@@ -34,6 +35,7 @@ export async function upstreamFetch(
         AbortSignal.timeout(timeouts.totalMs),
       ]),
     });
+    return recordUpstream(req, response);
   } finally {
     clearTimeout(timer);
   }
