@@ -6,7 +6,7 @@ const { resetDb } = await import("../packages/testkit/src/db");
 const { gatewayFixture, useFixtureKeys } =
   await import("../packages/testkit/src/gateway");
 useFixtureKeys();
-const { prisma } = await import("db");
+const { prisma } = await import("../packages/db");
 const { mockUpstream } = await import("../packages/testkit/src/mock-upstream");
 const { clearCatalogCache } =
   await import("../apps/api-backend/src/routing/resolve-model");

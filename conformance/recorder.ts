@@ -1,5 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { trackBackground, log, loadEnv, conformanceEnvSchema } from "shared";
+import {
+  trackBackground,
+  log,
+  loadEnv,
+  conformanceEnvSchema,
+} from "../packages/shared/src";
 import type { GatewayRequest } from "../apps/api-backend/src/providers/types";
 export function assertRecorderConfig(env = process.env) {
   const config = loadEnv(conformanceEnvSchema, env);
