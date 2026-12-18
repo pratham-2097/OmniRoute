@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia, t } from "elysia";
 import { authPlugin } from "../../lib/auth";
 import { ModelsModel } from "./models";
 import { ModelsService } from "./service";
@@ -7,10 +7,17 @@ export const app = new Elysia({
   detail: { tags: ["models"] },
 })
   .use(authPlugin)
-  .get("/", () => ModelsService.list(), {
-    response: {
-      200: ModelsModel.list,
-      401: ModelsModel.error,
-      503: ModelsModel.error,
+  .get(
+    "/",
+    async ({ headers }) =>
+      headers["anthropic-version"]
+        ? ModelsService.anthropic()
+        : ModelsService.list(),
+    {
+      response: {
+        200: t.Union([ModelsModel.list, ModelsModel.anthropic]),
+        401: ModelsModel.error,
+        503: ModelsModel.error,
+      },
     },
-  });
+  );

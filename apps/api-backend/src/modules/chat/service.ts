@@ -18,12 +18,17 @@ export abstract class ChatService {
     userId: number,
     apiKeyId: number,
     native = false,
+    countTokens = false,
   ): Promise<Response> {
     const req: GatewayRequest = {
       attemptDetails: [],
       client: detectClient(request.headers),
       requestId,
-      endpoint: native ? "/v1/messages" : "/v1/chat/completions",
+      endpoint: native
+        ? countTokens
+          ? "/v1/messages/count_tokens"
+          : "/v1/messages"
+        : "/v1/chat/completions",
       clientFormat: native ? "ANTHROPIC_MESSAGES" : "OPENAI_CHAT",
       rawBody,
       json: body,
@@ -36,7 +41,7 @@ export abstract class ChatService {
     let reserved = 0n;
     try {
       const result = await route(req, undefined, async (target) => {
-        reserved += await reserve(userId, req, target);
+        if (!countTokens) reserved += await reserve(userId, req, target);
       });
       const settings = await prisma.apiKey.findUniqueOrThrow({
         where: { id: apiKeyId },
@@ -55,7 +60,7 @@ export abstract class ChatService {
         const usage =
           result.response.ok && result.usage ? await result.usage : zeroUsage;
         const cost =
-          result.response.ok && result.target
+          !countTokens && result.response.ok && result.target
             ? costMicros(usage, result.target.prices)
             : 0n;
         const transcript = captured ? await captured : null;

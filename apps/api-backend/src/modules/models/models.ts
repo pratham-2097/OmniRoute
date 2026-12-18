@@ -12,6 +12,19 @@ export namespace ModelsModel {
       }),
     ),
   });
+  export const anthropic = t.Object({
+    data: t.Array(
+      t.Object({
+        id: t.String(),
+        type: t.Literal("model"),
+        display_name: t.String(),
+        created_at: t.String(),
+      }),
+    ),
+    has_more: t.Boolean(),
+    first_id: t.Nullable(t.String()),
+    last_id: t.Nullable(t.String()),
+  });
   export const error = t.Object({
     omniroute: t.Optional(t.Object({ docs: t.String() })),
     error: t.Object({

@@ -422,12 +422,13 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests with the mock upstream: SHA-256 of body received upstream == body sent by client (including `cache_control` and a `system` array); `anthropic-beta: a,b` and `anthropic-version` arrive verbatim; SSE bytes to the client equal mock bytes; upstream 400 body returned unchanged; cache tokens billed at cache prices.
 - **Depends on:** M3-01.
 
-### [ ] M3-03 `/v1/messages/count_tokens` and dual-format `/v1/models`
+### [x] M3-03 `/v1/messages/count_tokens` and dual-format `/v1/models`
 - **Goal:** complete Claude Code's optional endpoints.
 - **Files:** `apps/api-backend/src/modules/messages/*`, `apps/api-backend/src/modules/models/*`.
 - **Notes:** count_tokens passthrough, key-authenticated, not billed, logged with `costMicros=0`; `/v1/models` returns Anthropic-style list when `anthropic-version` is present [verify what Claude Code's discovery expects], OpenAI list otherwise.
 - **Acceptance:** tests for both formats and that count_tokens does not change the balance.
 - **Depends on:** M3-02.
+- **Verified:** official anthropic-sdk-typescript src/resources/models.ts and src/core/pagination.ts define model type/display_name/created_at and has_more/first_id/last_id. The SDK explicitly permits epoch when model release date is unknown. Both discovery formats and unchanged count-token balance pass acceptance tests.
 
 ### [ ] M3-04 Claude upstream credential failover and Claude-only guard
 - **Goal:** resilience for Claude traffic without touching the body.

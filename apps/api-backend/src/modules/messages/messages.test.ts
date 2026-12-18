@@ -100,3 +100,60 @@ test("native Messages preserves bytes, beta headers, error bodies and streams wh
     mock.stop();
   }
 });
+
+test("count_tokens is key protected, forwards unchanged and leaves balance unchanged; discovery supports both formats", async () => {
+  const mock = mockUpstream([Response.json({ input_tokens: 123 })]);
+  try {
+    const f = await gatewayFixture(mock.url, "ANTHROPIC");
+    await prisma.modelProviderMapping.updateMany({
+      where: { modelId: f.model.id },
+      data: { upstreamModelId: f.model.slug },
+    });
+    clearCatalogCache();
+    const body = JSON.stringify({
+      model: f.model.slug,
+      messages: [{ role: "user", content: "fixture" }],
+    });
+    const call = (key?: string) =>
+      app.handle(
+        new Request("https://example.com/v1/messages/count_tokens", {
+          method: "POST",
+          headers: key ? { "x-api-key": key } : {},
+          body,
+        }),
+      );
+    expect((await call()).status).toBe(401);
+    const balance = (
+      await prisma.user.findUniqueOrThrow({ where: { id: f.user.id } })
+    ).credits;
+    const response = await call(f.key);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ input_tokens: 123 });
+    expect(mock.requests[0]!.path).toBe("/v1/messages/count_tokens");
+    expect(Buffer.from(mock.requests[0]!.body).toString()).toBe(body);
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: f.user.id } }))
+        .credits,
+    ).toBe(balance);
+    const get = (native: boolean) =>
+      app.handle(
+        new Request("https://example.com/v1/models", {
+          headers: {
+            "x-api-key": f.key,
+            ...(native ? { "anthropic-version": "2023-06-01" } : {}),
+          },
+        }),
+      );
+    expect(await (await get(false)).json()).toMatchObject({ object: "list" });
+    const models = (await (await get(true)).json()) as {
+      has_more: boolean;
+      data: { id: string; type: string }[];
+    };
+    expect(models.has_more).toBe(false);
+    expect(
+      models.data.some((m) => m.id === f.model.slug && m.type === "model"),
+    ).toBe(true);
+  } finally {
+    mock.stop();
+  }
+});

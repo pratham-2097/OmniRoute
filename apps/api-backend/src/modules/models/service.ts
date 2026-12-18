@@ -1,5 +1,38 @@
 import { prisma } from "db";
 export abstract class ModelsService {
+  static async anthropic() {
+    const mappings = await prisma.modelProviderMapping.findMany({
+      where: {
+        enabled: true,
+        provider: {
+          enabled: true,
+          kind: "ANTHROPIC",
+          credentials: { some: { enabled: true } },
+        },
+      },
+      include: { model: true },
+      orderBy: { upstreamModelId: "asc" },
+    });
+    const data = Array.from(
+      new Map(
+        mappings.map((m) => [
+          m.upstreamModelId,
+          {
+            id: m.upstreamModelId,
+            type: "model" as const,
+            display_name: m.model.name,
+            created_at: new Date(0).toISOString(),
+          },
+        ]),
+      ).values(),
+    );
+    return {
+      data,
+      has_more: false,
+      first_id: data[0]?.id ?? null,
+      last_id: data.at(-1)?.id ?? null,
+    };
+  }
   static async list() {
     const models = await prisma.model.findMany({
       where: {
