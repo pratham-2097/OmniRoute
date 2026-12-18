@@ -437,7 +437,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Acceptance:** tests: two Anthropic credentials, first returns 429 → second serves with identical body hash; a Claude Code request for a model whose only mapping is non-Anthropic → 404 with a message saying Claude Code is Claude-only.
 - **Depends on:** M3-02.
 
-### [ ] M3-05 `/v1/responses` passthrough for Codex
+### [x] M3-05 `/v1/responses` passthrough for Codex
 - **Goal:** Codex works with `wire_api = "responses"`.
 - **Files:** new `apps/api-backend/src/modules/responses/{index,models,service}.ts`, new `apps/api-backend/src/providers/openai-responses.ts` + tests, fixtures `packages/testkit/fixtures/responses/`.
 - **Notes:** forward to OpenAI `POST /v1/responses`; stream passthrough with tap; usage from `response.completed`; errors unchanged; tool/function-call events untouched. Only OpenAI (or OpenAI-compatible providers that implement Responses [verify per provider]) are candidates. Do not depend on `previous_response_id` server state [verify whether Codex sends `store: false` and full input each turn; if it relies on stored responses, document that the same upstream credential must be used for a run].

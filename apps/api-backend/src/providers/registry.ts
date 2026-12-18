@@ -1,3 +1,4 @@
+import { OpenAIResponsesAdapter } from "./openai-responses";
 import { AnthropicAdapter } from "./anthropic";
 import type { ProviderKind } from "db";
 import type { ProviderAdapter } from "./types";
@@ -11,6 +12,12 @@ const adapters = new Map<ProviderKind, ProviderAdapter>(
   ),
 );
 adapters.set("ANTHROPIC", new AnthropicAdapter());
-export function getAdapter(kind: ProviderKind): ProviderAdapter | undefined {
+const responsesAdapter = new OpenAIResponsesAdapter();
+export function getAdapter(
+  kind: ProviderKind,
+  format?: string,
+): ProviderAdapter | undefined {
+  if (format === "OPENAI_RESPONSES")
+    return kind === "OPENAI" ? responsesAdapter : undefined;
   return adapters.get(kind);
 }

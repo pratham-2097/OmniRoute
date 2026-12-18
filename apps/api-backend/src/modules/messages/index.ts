@@ -40,8 +40,9 @@ const handleMessages = async ({
       requestId,
       user.id,
       apiKey.id,
-      true,
-      new URL(request.url).pathname.endsWith("/count_tokens"),
+      new URL(request.url).pathname.endsWith("/count_tokens")
+        ? "count_tokens"
+        : "messages",
     ),
   );
 };

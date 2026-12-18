@@ -8,18 +8,18 @@ import { openAiError, costMicros, log, trackBackground } from "shared";
 
 import type { GatewayRequest } from "../../providers/types";
 import { route } from "../../routing/router";
-import type { ChatModel } from "./models";
 export abstract class ChatService {
   static async complete(
-    body: ChatModel.Body,
+    body: { model: string; stream?: boolean },
     request: Request,
     rawBody: ArrayBuffer,
     requestId: string,
     userId: number,
     apiKeyId: number,
-    native = false,
-    countTokens = false,
+    protocol: "chat" | "messages" | "count_tokens" | "responses" = "chat",
   ): Promise<Response> {
+    const countTokens = protocol === "count_tokens";
+    const native = protocol === "messages" || countTokens;
     const req: GatewayRequest = {
       attemptDetails: [],
       client: detectClient(request.headers),
@@ -28,8 +28,14 @@ export abstract class ChatService {
         ? countTokens
           ? "/v1/messages/count_tokens"
           : "/v1/messages"
-        : "/v1/chat/completions",
-      clientFormat: native ? "ANTHROPIC_MESSAGES" : "OPENAI_CHAT",
+        : protocol === "responses"
+          ? "/v1/responses"
+          : "/v1/chat/completions",
+      clientFormat: native
+        ? "ANTHROPIC_MESSAGES"
+        : protocol === "responses"
+          ? "OPENAI_RESPONSES"
+          : "OPENAI_CHAT",
       rawBody,
       json: body,
       headers: upstreamHeaders(request.headers),

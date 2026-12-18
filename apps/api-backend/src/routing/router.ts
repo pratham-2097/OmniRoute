@@ -121,7 +121,9 @@ export async function route(
             mapping.upstreamModelId === modelName)) &&
         mapping.enabled &&
         mapping.provider.enabled &&
-        getAdapter(mapping.provider.kind)?.supports(req.clientFormat),
+        getAdapter(mapping.provider.kind, req.clientFormat)?.supports(
+          req.clientFormat,
+        ),
     )
     .sort((a, b) => {
       if (preferFree && a.isFree !== b.isFree)
@@ -189,7 +191,7 @@ export async function route(
       candidates.indexOf(a.mapping) - candidates.indexOf(b.mapping),
   );
   for (const { mapping, credentials } of prepared) {
-    const adapter = getAdapter(mapping.provider.kind)!;
+    const adapter = getAdapter(mapping.provider.kind, req.clientFormat)!;
     for (const { credential } of credentials) {
       if (mapping.isFree && (await freeQuotaBlocked(credential.id))) continue;
       if (!(await allowCredential(credential.id, env.CB_OPEN_SECONDS)))

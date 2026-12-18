@@ -1,3 +1,4 @@
+import { app as responsesApp } from "./modules/responses";
 import { app as messagesApp } from "./modules/messages";
 import { errorDocs } from "shared";
 import { accessLog, startRequest, oversized } from "shared";
@@ -67,6 +68,7 @@ export function createApp(
     )
     .use(modelsApp)
     .use(chatApp)
-    .use(messagesApp);
+    .use(messagesApp)
+    .use(responsesApp);
 }
 export const app = createApp();
