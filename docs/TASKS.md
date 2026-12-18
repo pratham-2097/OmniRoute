@@ -430,7 +430,7 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Depends on:** M3-02.
 - **Verified:** official anthropic-sdk-typescript src/resources/models.ts and src/core/pagination.ts define model type/display_name/created_at and has_more/first_id/last_id. The SDK explicitly permits epoch when model release date is unknown. Both discovery formats and unchanged count-token balance pass acceptance tests.
 
-### [ ] M3-04 Claude upstream credential failover and Claude-only guard
+### [x] M3-04 Claude upstream credential failover and Claude-only guard
 - **Goal:** resilience for Claude traffic without touching the body.
 - **Files:** `apps/api-backend/src/routing/router.ts`, `apps/api-backend/src/modules/messages/service.ts`, tests.
 - **Notes:** for Claude Code requests, only `ANTHROPIC` providers are candidates (§5.6); on 429/529/5xx before the first byte, retry the same bytes with the next Anthropic credential; if none left, return the last upstream error unchanged.

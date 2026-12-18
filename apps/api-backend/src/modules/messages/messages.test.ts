@@ -157,3 +157,68 @@ test("count_tokens is key protected, forwards unchanged and leaves balance uncha
     mock.stop();
   }
 });
+
+test("Claude retries identical bytes with the next Anthropic credential and rejects non-Anthropic models", async () => {
+  const { encrypt } = await import("shared");
+  const mock = mockUpstream([
+    new Response('{"error":{"type":"rate_limit_error","message":"fixture"}}', {
+      status: 429,
+    }),
+    Response.json({
+      type: "message",
+      content: [],
+      usage: { input_tokens: 1, output_tokens: 1 },
+    }),
+  ]);
+  try {
+    const f = await gatewayFixture(mock.url, "ANTHROPIC");
+    await prisma.modelProviderMapping.updateMany({
+      where: { modelId: f.model.id },
+      data: { upstreamModelId: f.model.slug },
+    });
+    await prisma.providerCredential.create({
+      data: {
+        providerId: f.provider.id,
+        label: "second fixture",
+        priority: 200,
+        last4: "ture",
+        ...(await encrypt(new TextEncoder().encode("second-fixture"))),
+      },
+    });
+    clearCatalogCache();
+    const bytes = JSON.stringify({
+      model: f.model.slug,
+      messages: [{ role: "user", content: "fixture" }],
+      system: [
+        { type: "text", text: "fixture", cache_control: { type: "ephemeral" } },
+      ],
+      max_tokens: 10,
+    });
+    const call = (body: string, key: string) =>
+      app.handle(
+        new Request("https://example.com/v1/messages", {
+          method: "POST",
+          headers: { "x-api-key": key, "x-claude-code-session-id": "fixture" },
+          body,
+        }),
+      );
+    const response = await call(bytes, f.key);
+    expect(response.status).toBe(200);
+    await response.text();
+    expect(mock.requests).toHaveLength(2);
+    expect(Buffer.from(mock.requests[0]!.body).toString()).toBe(bytes);
+    expect(Buffer.from(mock.requests[1]!.body).toString()).toBe(bytes);
+    expect(mock.requests[1]!.headers.get("x-api-key")).toBe("second-fixture");
+    const other = await gatewayFixture(mock.url, "OPENAI_COMPATIBLE");
+    clearCatalogCache();
+    const denied = await call(
+      JSON.stringify({ model: other.model.slug, messages: [] }),
+      other.key,
+    );
+    expect(denied.status).toBe(404);
+    expect(await denied.text()).toContain("Claude-only");
+    expect(mock.requests).toHaveLength(2);
+  } finally {
+    mock.stop();
+  }
+});

@@ -136,7 +136,9 @@ export async function route(
       response: openAiError(
         404,
         "model_not_found",
-        "No enabled mapping supports this format",
+        (req.client ?? detectClient(req.headers)) === "CLAUDE_CODE"
+          ? "Claude Code is Claude-only; enable an Anthropic mapping for this model"
+          : "No enabled mapping supports this format",
       ),
       attempts: 0,
     };
