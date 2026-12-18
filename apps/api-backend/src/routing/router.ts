@@ -1,3 +1,4 @@
+import { detectClient } from "../protocol/detect-client";
 import { freeQuotaBlocked, markFreeQuota } from "./free-quota";
 import {
   allowCredential,
@@ -87,10 +88,7 @@ export async function route(
   timeouts?: Timeouts,
   beforeSend?: (target: UpstreamTarget) => Promise<void>,
 ): Promise<RoutingResult> {
-  if (
-    [...req.headers.keys()].some((name) => name.startsWith("x-claude-code-")) ||
-    req.headers.get("user-agent")?.startsWith("claude-cli/")
-  )
+  if ((req.client ?? detectClient(req.headers)) === "CLAUDE_CODE")
     return {
       response: openAiError(
         400,

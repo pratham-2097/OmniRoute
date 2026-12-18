@@ -407,12 +407,13 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 
 ## M3: Full API and conformance (Claude Code, Codex, pi)
 
-### [ ] M3-01 Protocol module: client detection and header rules
+### [x] M3-01 Protocol module: client detection and header rules
 - **Goal:** one place enforces §5.
 - **Files:** new `apps/api-backend/src/protocol/{detect-client,headers,rules}.ts` + tests, migration for `ClientKind` and `Conversation.client`.
 - **Notes:** `detectClient(headers)` per §10 table; `upstreamHeaders(inbound, target)` and `clientHeaders(upstream)` implement strip/forward lists; `isAnthropicPassthrough(endpoint, target)`; a `assertNoBodyMutation()` dev-mode guard comparing SHA-256 of received vs sent bytes for Anthropic passthrough (throws in tests, logs in prod).
 - **Acceptance:** unit tests for every header rule (anthropic-beta multi-value preserved exactly, `x-omniroute-*` stripped, `content-encoding` removed downstream) and client detection cases.
 - **Depends on:** M2-07.
+- **Verified:** Anthropic gateway protocol reference https://code.claude.com/docs/en/llm-gateway-protocol; claude-cli/ prefix confirmed in the installed Claude Code binary. Codex originator codex_cli_rs confirmed in https://github.com/openai/codex/blob/main/codex-rs/login/src/auth/default_client.rs. Explicit launcher hints work without native identity headers. Client migration applied to dev and test; header and adapter tests pass.
 
 ### [ ] M3-02 `/v1/messages` byte-for-byte Anthropic passthrough
 - **Goal:** Claude Code works through OmniRoute without losing caching or beta features.

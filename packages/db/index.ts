@@ -27,3 +27,5 @@ export const prisma = new PrismaClient({
   adapter,
 });
 export type { ApiFormat, ProviderKind } from "./generated/prisma/client";
+
+export type { ClientKind } from "./generated/prisma/client";

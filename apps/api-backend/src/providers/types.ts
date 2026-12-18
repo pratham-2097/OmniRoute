@@ -25,6 +25,7 @@ export interface NormalizedUsage {
   estimated: boolean;
 }
 export interface GatewayRequest {
+  client?: import("db").ClientKind;
   attemptDetails?: {
     provider: string;
     model: string;

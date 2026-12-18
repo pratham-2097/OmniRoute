@@ -158,7 +158,16 @@ model CreditLedger {
  @@index([userId,createdAt])
  @@index([type,createdAt])
 }
+enum ClientKind {
+ CLAUDE_CODE
+ CODEX
+ PI
+ SDK
+ UNKNOWN
+}
+
 model Conversation {
+ client ClientKind @default(UNKNOWN)
  attemptDetails Json?
  gatewayHeaders Json?
  id String @id @default(uuid())

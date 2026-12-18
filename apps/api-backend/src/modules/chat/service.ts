@@ -1,9 +1,11 @@
+import { upstreamHeaders } from "../../protocol/headers";
+import { detectClient } from "../../protocol/detect-client";
 import { prisma } from "db";
 import { recording } from "../../recording/record";
 import { reserve, InsufficientCredits } from "../../metering/reserve";
 import { settle, zeroUsage } from "../../metering/settle";
 import { openAiError, costMicros, log, trackBackground } from "shared";
-import { upstreamHeaders } from "../../providers/http";
+
 import type { GatewayRequest } from "../../providers/types";
 import { route } from "../../routing/router";
 import type { ChatModel } from "./models";
@@ -18,6 +20,7 @@ export abstract class ChatService {
   ): Promise<Response> {
     const req: GatewayRequest = {
       attemptDetails: [],
+      client: detectClient(request.headers),
       requestId,
       endpoint: "/v1/chat/completions",
       clientFormat: "OPENAI_CHAT",

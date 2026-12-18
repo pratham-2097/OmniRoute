@@ -1,3 +1,4 @@
+import { detectClient } from "../protocol/detect-client";
 import { publish } from "shared";
 import { prisma } from "db";
 import type {
@@ -69,6 +70,7 @@ export async function settle(value: Settlement) {
         id: value.request.requestId,
         userId: value.userId,
         apiKeyId: value.apiKeyId,
+        client: value.request.client ?? detectClient(value.request.headers),
         endpoint: value.request.endpoint,
         clientFormat: value.request.clientFormat,
         requestedModel: (value.request.json as { model: string }).model,
