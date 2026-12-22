@@ -46,6 +46,10 @@ const schema = await Bun.file(
 ).json();
 const clientIndex = process.argv.indexOf("--client");
 const client = clientIndex < 0 ? undefined : process.argv[clientIndex + 1];
+const minimumIndex = process.argv.indexOf("--min-passed");
+const minimum = minimumIndex < 0 ? 1 : Number(process.argv[minimumIndex + 1]);
+if (!Number.isSafeInteger(minimum) || minimum < 1)
+  throw Error("--min-passed must be a positive integer");
 let passed = 0,
   skipped = 0,
   failed = 0;
@@ -111,7 +115,17 @@ try {
           );
       }
       const received = new Uint8Array(await response.arrayBuffer());
-      assert.deepEqual(received, new Uint8Array(upstreamBytes));
+      const expectedBytes =
+        fixture.expect.bodyBase64 === undefined
+          ? upstreamBytes
+          : Buffer.from(fixture.expect.bodyBase64, "base64");
+      assert.deepEqual(received, new Uint8Array(expectedBytes));
+      if (fixture.endpoint === "/v1/chat/completions" && body.stream) {
+        const forwarded = JSON.parse(
+          Buffer.from(mock.requests[0]!.body).toString(),
+        );
+        assert.equal(forwarded.stream_options?.include_usage, true);
+      }
       if (kind === "ANTHROPIC") {
         assert.deepEqual(mock.requests[0]?.body, new Uint8Array(requestBytes));
         for (const name of ["anthropic-beta", "anthropic-version"])
@@ -147,7 +161,13 @@ try {
       mock.stop();
     }
   }
-  if (passed === 0) throw Error("No conformance fixtures passed");
+  if (passed < minimum)
+    throw Error(
+      "Conformance requires at least " +
+        minimum +
+        " passing fixtures; got " +
+        passed,
+    );
   process.stdout.write(
     passed + " passed, " + failed + " failed, " + skipped + " skipped\n",
   );

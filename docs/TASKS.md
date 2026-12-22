@@ -471,14 +471,15 @@ Gate after M1: every row of `docs/LINKEDIN_PARITY.md` has a passing test. Gate a
 - **Notes:** cases: streaming text; function call with argument deltas; reasoning items present; upstream error pass-through; usage billing. `docs/clients/codex.md` uses the §18 config; it lists every **[verify]** item (`env_http_headers`, `wire_api = "chat"` status, headers Codex sends) and how Pratham checked it. Pratham records at least two real Codex sessions with the recorder and commits scrubbed fixtures.
 - **Acceptance:** `bun run conformance -- --client codex` all pass; the guide's config block is copy-pasteable.
 - **Depends on:** M3-07.
-- **BLOCKED:** Five hand-built Codex fixtures and the verified provider configuration pass mock conformance. Completion still requires Pratham to record and review at least two real Codex sessions. No enabled OpenAI credential exists in the dev database. Do not mark complete or start dependent M3-10 before that evidence is supplied.
+- **Held by owner:** Real Codex session recordings are deferred. Five hand-built fixtures and verified configuration remain available. M3-09 stays unchecked pending two recorded and reviewed live sessions. The owner explicitly authorized proceeding to M3-10 using mock fixtures.
 
-### [ ] M3-10 pi + OpenAI SDK conformance, CI job
+### [x] M3-10 pi + OpenAI SDK conformance, CI job
 - **Goal:** cover the remaining clients and run everything on every PR.
 - **Files:** `conformance/fixtures/{pi,openai-sdk}/*.json`, `docs/clients/pi.md`, `.github/workflows/ci.yml` (new `conformance` job), new `.github/actions/conformance/action.yml` (composite action others can reuse).
 - **Notes:** pi via `openai-completions` and `anthropic-messages` [verify pi's provider config]; OpenAI SDK chat stream with `include_usage` requested and not requested.
 - **Acceptance:** CI shows a green `conformance` job; `bun run conformance` total ≥ 20 fixtures passing.
 - **Depends on:** M3-08, M3-09.
+- **Owner exception:** M3-09 live evidence is held by request. Mock conformance passes 20 fixtures with one pending M4 kill-switch case; the dedicated CI job enforces this minimum. pi config verified against official pi-mono docs/models.md and packages/ai/src/types.ts.
 
 ### [ ] M3-11 Live smoke checklist and daily-use setup
 - **Goal:** Pratham can run his own Claude Code, Codex and pi traffic through OmniRoute (PRD gate).

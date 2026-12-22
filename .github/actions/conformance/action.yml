@@ -1,0 +1,21 @@
+name: Gateway conformance
+description: Run protocol fixtures against a dedicated disposable test database and Redis.
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: 1.3.9
+    - run: bun install --frozen-lockfile
+      shell: bash
+    - run: bun run db:generate
+      shell: bash
+    - name: Apply test database migrations
+      run: DATABASE_URL="$DATABASE_URL_TEST" bun run --cwd packages/db prisma migrate deploy
+      shell: bash
+    - name: Check recorder security
+      run: bun test conformance/recorder.test.ts
+      shell: bash
+    - name: Run protocol conformance
+      run: bun run conformance -- --min-passed 20
+      shell: bash

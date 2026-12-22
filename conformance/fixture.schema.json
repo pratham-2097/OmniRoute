@@ -2,8 +2,12 @@
   "type": "object",
   "required": ["name", "client", "endpoint", "request", "upstream", "expect"],
   "properties": {
-    "name": { "type": "string" },
-    "client": { "type": "string" },
+    "name": {
+      "type": "string"
+    },
+    "client": {
+      "type": "string"
+    },
     "endpoint": {
       "enum": [
         "/v1/messages",
@@ -12,31 +16,52 @@
         "/v1/chat/completions"
       ]
     },
-    "pending": { "type": "string" },
+    "pending": {
+      "type": "string"
+    },
     "request": {
       "type": "object",
       "required": ["headers", "bodyBase64"],
       "properties": {
-        "headers": { "type": "object" },
-        "bodyBase64": { "type": "string" }
+        "headers": {
+          "type": "object"
+        },
+        "bodyBase64": {
+          "type": "string"
+        }
       }
     },
     "upstream": {
       "type": "object",
       "required": ["status", "headers", "bodyBase64"],
       "properties": {
-        "status": { "type": "integer" },
-        "headers": { "type": "object" },
-        "bodyBase64": { "type": "string" },
-        "kind": { "type": "string" }
+        "status": {
+          "type": "integer"
+        },
+        "headers": {
+          "type": "object"
+        },
+        "bodyBase64": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        }
       }
     },
     "expect": {
       "type": "object",
       "required": ["status"],
       "properties": {
-        "status": { "type": "integer" },
-        "costMicros": { "type": "string" }
+        "status": {
+          "type": "integer"
+        },
+        "costMicros": {
+          "type": "string"
+        },
+        "bodyBase64": {
+          "type": "string"
+        }
       }
     }
   }

@@ -1,0 +1,23 @@
+{
+  "name": "sdk-without-usage",
+  "client": "openai-sdk",
+  "endpoint": "/v1/chat/completions",
+  "request": {
+    "headers": {
+      "x-omniroute-client": "sdk"
+    },
+    "bodyBase64": "eyJtb2RlbCI6ImZpeHR1cmUtbW9kZWwiLCJtZXNzYWdlcyI6W3sicm9sZSI6InVzZXIiLCJjb250ZW50IjoiZml4dHVyZSJ9XSwic3RyZWFtIjp0cnVlLCJzdHJlYW1fb3B0aW9ucyI6eyJpbmNsdWRlX3VzYWdlIjpmYWxzZX0sIm1heF90b2tlbnMiOjE2fQ=="
+  },
+  "upstream": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream"
+    },
+    "bodyBase64": "ZGF0YTogeyJjaG9pY2VzIjpbeyJkZWx0YSI6eyJjb250ZW50IjoiZml4dHVyZSJ9fV19CgpkYXRhOiB7ImNob2ljZXMiOlt7ImRlbHRhIjp7fSwiZmluaXNoX3JlYXNvbiI6InN0b3AifV19CgpkYXRhOiB7ImNob2ljZXMiOltdLCJ1c2FnZSI6eyJwcm9tcHRfdG9rZW5zIjoxMCwiY29tcGxldGlvbl90b2tlbnMiOjV9fQoKZGF0YTogW0RPTkVdCgo="
+  },
+  "expect": {
+    "status": 200,
+    "costMicros": "1",
+    "bodyBase64": "ZGF0YTogeyJjaG9pY2VzIjpbeyJkZWx0YSI6eyJjb250ZW50IjoiZml4dHVyZSJ9fV19CgpkYXRhOiB7ImNob2ljZXMiOlt7ImRlbHRhIjp7fSwiZmluaXNoX3JlYXNvbiI6InN0b3AifV19CgpkYXRhOiBbRE9ORV0KCg=="
+  }
+}

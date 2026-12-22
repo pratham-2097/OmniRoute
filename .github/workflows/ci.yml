@@ -52,3 +52,36 @@ jobs:
         run: DATABASE_URL="$DATABASE_URL_TEST" bun run --cwd packages/db prisma migrate deploy
       - run: bun run db:drift
       - run: bun run ci
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:16.16-bookworm
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: omniroute
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d omniroute"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: public.ecr.aws/docker/library/redis:7.4.12-bookworm
+        ports: [6379:6379]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/omniroute
+      DATABASE_URL_TEST: postgresql://postgres:postgres@127.0.0.1:5432/omniroute_test
+      SHADOW_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/omniroute_shadow
+      REDIS_URL: redis://127.0.0.1:6379/15
+      JWT_SECRET: fixture-jwt-secret-at-least-32-characters
+      CORS_ORIGINS: https://example.com
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create isolated conformance database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE omniroute_test'
+      - uses: ./.github/actions/conformance
